@@ -368,7 +368,7 @@ export function generateExcelWorkbookXml(res: CourseworkCalculationResult): stri
     <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Выброс M'_i, т/год</Data></Cell>
     <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Конц. C_i, г/м³</Data></Cell>
     <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Расход воздуха L_п, м³/с</Data></Cell>
-    <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Параметр R_i (мг/м³)</Data></Cell>
+    <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Параметр R_i</Data></Cell>
     <Cell ss:StyleID="TableHeader"><Data ss:Type="String">Параметр П_i = L_п·R_i</Data></Cell>
     <Cell ss:StyleID="TableHeader"><Data ss:Type="String">НДВ_i, г/с</Data></Cell>
     <Cell ss:StyleID="TableHeader"><Data ss:Type="String">НДВ'_i, т/год</Data></Cell>
@@ -382,8 +382,8 @@ export function generateExcelWorkbookXml(res: CourseworkCalculationResult): stri
     <Cell ss:StyleID="CellNum"><Data ss:Type="Number">${p.mTonsYear.toFixed(4)}</Data></Cell>
     <Cell ss:StyleID="CellNum4"><Data ss:Type="Number">${p.cExitGm3.toFixed(4)}</Data></Cell>
     <Cell ss:StyleID="CellNum"><Data ss:Type="Number">${p.lAirRequiredM3s.toFixed(2)}</Data></Cell>
-    <Cell ss:StyleID="CellNum"><Data ss:Type="Number">${p.rDimensionlessMg.toFixed(2)}</Data></Cell>
-    <Cell ss:StyleID="CellBoldNum"><Data ss:Type="Number">${p.piImpactMg.toFixed(2)}</Data></Cell>
+    <Cell ss:StyleID="CellNum4"><Data ss:Type="Number">${p.rDimensionlessG.toFixed(4)}</Data></Cell>
+    <Cell ss:StyleID="CellBoldNum"><Data ss:Type="Number">${p.piImpactG.toFixed(2)}</Data></Cell>
     <Cell ss:StyleID="CellNum"><Data ss:Type="Number">${p.ndvGs.toFixed(4)}</Data></Cell>
     <Cell ss:StyleID="CellNum"><Data ss:Type="Number">${p.ndvTonsYear.toFixed(4)}</Data></Cell>
    </Row>`
@@ -968,7 +968,7 @@ xmlns="http://www.w3.org/TR/REC-html40">
         <th>M'<sub>i</sub>, т/год</th>
         <th>C<sub>i</sub>, г/м³</th>
         <th>L<sub>п,i</sub>, м³/с</th>
-        <th>R<sub>i</sub> (мг/м³)</th>
+        <th>R<sub>i</sub></th>
         <th>П<sub>i</sub>, м³/с</th>
         <th>НДВ<sub>i</sub>, г/с</th>
         <th>НДВ'<sub>i</sub>, т/год</th>
@@ -985,8 +985,8 @@ xmlns="http://www.w3.org/TR/REC-html40">
         <td class="num">${fmtNum(p.mTonsYear, 2)}</td>
         <td class="num">${fmtNum(p.cExitGm3, 4)}</td>
         <td class="num">${fmtNum(p.lAirRequiredM3s, 1)}</td>
-        <td class="num">${fmtNum(p.rDimensionlessMg, 2)}</td>
-        <td class="num"><b>${fmtNum(p.piImpactMg, 1)}</b></td>
+        <td class="num">${fmtNum(p.rDimensionlessG, 4)}</td>
+        <td class="num"><b>${fmtNum(p.piImpactG, 2)}</b></td>
         <td class="num">${fmtNum(p.ndvGs, 2)}</td>
         <td class="num">${fmtNum(p.ndvTonsYear, 2)}</td>
       </tr>`
@@ -994,7 +994,7 @@ xmlns="http://www.w3.org/TR/REC-html40">
         .join('')}
     </tbody>
   </table>
-  <p>Вывод по разделу 4: максимальное значение параметра П<sub>i</sub> = ${fmtNum(section4.dominantPollutant.piImpactMg, 1)} м³/с имеет <b>${escapeXml(section4.dominantPollutant.name)}</b> (среди индивидуальных веществ — ${escapeXml(section4.dominantSinglePollutant.name)}, П<sub>i</sub> = ${fmtNum(section4.dominantSinglePollutant.piImpactMg, 1)} м³/с), которое принимается в качестве доминирующего для расчета рассеивания в разделе 5.</p>
+  <p>Вывод по разделу 4: максимальное значение параметра П<sub>i</sub> = ${fmtNum(section4.dominantPollutant.piImpactG, 2)} м³/с имеет <b>${escapeXml(section4.dominantPollutant.name)}</b> (среди индивидуальных веществ — ${escapeXml(section4.dominantSinglePollutant.name)}, П<sub>i</sub> = ${fmtNum(section4.dominantSinglePollutant.piImpactG, 2)} м³/с), которое принимается в качестве доминирующего для расчета рассеивания в разделе 5.</p>
 
   <!-- РАЗДЕЛ 5 -->
   <h1>5 АНАЛИЗ ВЛИЯНИЯ ПРОЕКТИРУЕМОГО ОБЪЕКТА НА СОСТОЯНИЕ ОКРУЖАЮЩЕЙ СРЕДЫ</h1>

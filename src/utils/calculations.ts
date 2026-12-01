@@ -705,13 +705,13 @@ function calculateCore(input: CourseworkInput): Omit<CourseworkCalculationResult
   const fOnd = (1000 * w0Safe * w0Safe * D) / (Hsafe * Hsafe * deltaT);
   const vM = 0.65 * Math.cbrt((LdM3s * deltaT) / Hsafe);
 
-  // Коэффициент m
+  // Коэффициент m (Хрусталев Б.М., с. 500; ОНД-86)
   const mCoeff =
     fOnd < 100
       ? 1 / (0.67 + 0.1 * Math.sqrt(fOnd) + 0.34 * Math.cbrt(fOnd))
-      : 1 / (1.47 * Math.cbrt(fOnd));
+      : 1.47 / Math.cbrt(fOnd);
 
-  // Коэффициент n
+  // Коэффициент n (Хрусталев Б.М., с. 500; ОНД-86)
   let nCoeff = 1.0;
   if (vM >= 2.0) {
     nCoeff = 1.0;
@@ -721,7 +721,7 @@ function calculateCore(input: CourseworkInput): Omit<CourseworkCalculationResult
     nCoeff = 4.4 * vM;
   }
 
-  // Коэффициент оседания F для золы по ОНД-86:
+  // Коэффициент оседания F для золы по ОНД-86 (Хрусталев Б.М., с. 500):
   // η_з >= 0.90 -> F = 2.0; 0.75 <= η_з < 0.90 -> F = 2.5; η_з < 0.75 -> F = 3.0
   let sedimentationFAsh = 2.0;
   if (input.etaZ >= 0.9) {
@@ -864,11 +864,11 @@ function calculateCore(input: CourseworkInput): Omit<CourseworkCalculationResult
   const pollutants = [...singlePollutants, rowSummation];
 
   const dominantSinglePollutant = [...singlePollutants].sort(
-    (a, b) => b.piImpactMg - a.piImpactMg
+    (a, b) => b.piImpactG - a.piImpactG
   )[0];
 
   const dominantPollutant = [...pollutants].sort(
-    (a, b) => b.piImpactMg - a.piImpactMg
+    (a, b) => b.piImpactG - a.piImpactG
   )[0];
 
   // --- РАЗДЕЛ 5: КОП, СЗЗ И КОНЦЕНТРАЦИЯ В ТОЧКЕ (X, Y) ---
