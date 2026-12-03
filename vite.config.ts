@@ -1,4 +1,8 @@
-import tailwindcss from '@tailwindcss/vite';
+export default defineConfig(() => {
+  return {
+    base: '/E-c-o-l-o-g-y-1/',
+    plugins: [
+      // ...остальной код без измененийimport tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
