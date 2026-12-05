@@ -16,9 +16,9 @@ import {
 } from './utils/calculations';
 import {
   ExportFormatType,
-  generateExcelWorkbookXml,
-  generateWordDocumentHtml,
-  triggerFileDownload,
+  generateExcelXlsx,
+  generateWordDocx,
+  triggerFileDownloadBlob,
 } from './utils/exporters';
 import { SidebarInputs } from './components/SidebarInputs';
 import { CalculationSummary } from './components/CalculationSummary';
@@ -36,27 +36,33 @@ export default function App() {
   const [isRefOpen, setIsRefOpen] = useState(false);
   const [exportModalFormat, setExportModalFormat] = useState<ExportFormatType | null>(null);
   const [mobileInputsOpen, setMobileInputsOpen] = useState(false);
+  const [isExporting, setIsExporting] = useState(false);
 
   const result = useMemo(() => calculateCoursework(input), [input]);
 
-  const handleExportVerified = (format: ExportFormatType) => {
+  const handleExportVerified = async (format: ExportFormatType) => {
     const safeCity = input.cityName.replace(/[^а-яА-Яa-zA-Z0-9]+/g, '_');
     const safeMark = input.fuelMark.replace(/[^а-яА-Яa-zA-Z0-9]+/g, '_');
 
-    if (format === 'excel') {
-      const xml = generateExcelWorkbookXml(result);
-      triggerFileDownload(
-        xml,
-        `Инженерная_экология_${safeCity}_${safeMark}.xls`,
-        'application/vnd.ms-excel;charset=utf-8'
-      );
-    } else {
-      const html = generateWordDocumentHtml(result);
-      triggerFileDownload(
-        html,
-        `Пояснительная_записка_ГОСТ_${safeCity}_${safeMark}.doc`,
-        'application/msword;charset=utf-8'
-      );
+    try {
+      setIsExporting(true);
+      if (format === 'excel') {
+        const xlsxBlob = await generateExcelXlsx(result);
+        triggerFileDownloadBlob(
+          xlsxBlob,
+          `Инженерная_экология_${safeCity}_${safeMark}.xlsx`
+        );
+      } else {
+        const docxBlob = await generateWordDocx(result);
+        triggerFileDownloadBlob(
+          docxBlob,
+          `Пояснительная_записка_ГОСТ_${safeCity}_${safeMark}.docx`
+        );
+      }
+    } catch (e) {
+      console.error('Export error', e);
+    } finally {
+      setIsExporting(false);
     }
   };
 

@@ -2,6 +2,19 @@ import React from 'react';
 import { Printer, FileSpreadsheet, FileText } from 'lucide-react';
 import { CourseworkCalculationResult, fmtNum } from '../utils/calculations';
 import { ExportFormatType } from '../utils/exporters';
+import {
+  Drawing2_1_WindRose,
+  Drawing3_1_TechScheme,
+  Drawing3_2_Kno2Graph,
+  Drawing5_1_SzzPlan,
+  Drawing5_2_PlumeAxial,
+  Drawing5_3_PlumeTransverse,
+  Drawing6_1_DamageComparison,
+  Frac,
+  GostEquationBlock,
+  Radical,
+  SumSign,
+} from './ReportDrawings';
 
 interface ReportPreviewProps {
   result: CourseworkCalculationResult;
@@ -28,11 +41,11 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({ result, onRequestE
           {[
             { id: 'sec-title', label: 'Титульный' },
             { id: 'sec-1', label: '1. Задание' },
-            { id: 'sec-2', label: '2. Климат' },
-            { id: 'sec-3', label: '3. Выбросы' },
+            { id: 'sec-2', label: '2. Климат + Чертеж 2.1' },
+            { id: 'sec-3', label: '3. Выбросы + Чертежи 3.1–3.2' },
             { id: 'sec-4', label: '4. Анализ и НДВ' },
-            { id: 'sec-5', label: '5. КОП, СЗЗ, ОНД-86' },
-            { id: 'sec-6', label: '6. Ущерб' },
+            { id: 'sec-5', label: '5. КОП, СЗЗ, ОНД-86 + Чертежи 5.1–5.3' },
+            { id: 'sec-6', label: '6. Ущерб + Чертеж 6.1' },
             { id: 'sec-7', label: '7. Эффект' },
             { id: 'sec-concl', label: 'Заключение' },
           ].map((item) => (
@@ -62,7 +75,7 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({ result, onRequestE
             className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-lg hover:bg-emerald-100 transition-colors"
           >
             <FileSpreadsheet className="w-3.5 h-3.5" />
-            Excel
+            Excel (с формулами и БД)
           </button>
           <button
             type="button"
@@ -70,13 +83,13 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({ result, onRequestE
             className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-sky-800 bg-sky-50 border border-sky-200 rounded-lg hover:bg-sky-100 transition-colors"
           >
             <FileText className="w-3.5 h-3.5" />
-            Word (ГОСТ)
+            Word (ГОСТ + чертежи)
           </button>
         </div>
       </div>
 
       {/* Лист пояснительной записки (оформление ГОСТ 7.32-2017) */}
-      <article className="bg-white border border-slate-200 rounded-xl shadow-xs max-w-[940px] mx-auto px-6 sm:px-12 py-10 text-[13.5px] leading-relaxed text-slate-900 space-y-8">
+      <article className="bg-white border border-slate-200 rounded-xl shadow-xs max-w-[960px] mx-auto px-6 sm:px-12 py-10 text-[13.5px] leading-relaxed text-slate-900 space-y-8">
         {/* Титульный лист */}
         <section id="sec-title" className="border border-slate-300 p-8 sm:p-10 space-y-10">
           <div className="text-center space-y-1 text-xs uppercase tracking-wide font-semibold text-slate-800">
@@ -165,7 +178,9 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({ result, onRequestE
                 </tr>
                 <tr>
                   <td className="border border-slate-300 px-3 py-1.5">Годовой расход топлива / фонд времени</td>
-                  <td className="border border-slate-300 px-2 py-1.5 text-center font-mono">B<sub>т</sub> / τ</td>
+                  <td className="border border-slate-300 px-2 py-1.5 text-center font-mono">
+                    B<sub>т</sub> / τ
+                  </td>
                   <td className="border border-slate-300 px-2 py-1.5 text-center">т/год / ч/год</td>
                   <td className="border border-slate-300 px-3 py-1.5 text-right font-mono tabular-nums">
                     {fmtNum(input.BtYearTons, 0)} / {fmtNum(input.tauHours, 0)}
@@ -174,7 +189,9 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({ result, onRequestE
                 </tr>
                 <tr>
                   <td className="border border-slate-300 px-3 py-1.5">Влажность, зольность, сера рабочего топлива</td>
-                  <td className="border border-slate-300 px-2 py-1.5 text-center font-mono">W<sup>p</sup> / A<sup>p</sup> / S<sup>p</sup></td>
+                  <td className="border border-slate-300 px-2 py-1.5 text-center font-mono">
+                    W<sup>p</sup> / A<sup>p</sup> / S<sup>p</sup>
+                  </td>
                   <td className="border border-slate-300 px-2 py-1.5 text-center">%</td>
                   <td className="border border-slate-300 px-3 py-1.5 text-right font-mono tabular-nums">
                     {fmtNum(input.Wp, 1)} / {fmtNum(input.Ap, 1)} / {fmtNum(input.Sp, 2)}
@@ -183,7 +200,9 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({ result, onRequestE
                 </tr>
                 <tr>
                   <td className="border border-slate-300 px-3 py-1.5">Низшая теплота сгорания и объем сухих газов</td>
-                  <td className="border border-slate-300 px-2 py-1.5 text-center font-mono">Q<sub>н</sub><sup>p</sup> / L<sub>г</sub><sup>0</sup></td>
+                  <td className="border border-slate-300 px-2 py-1.5 text-center font-mono">
+                    Q<sub>н</sub><sup>p</sup> / L<sub>г</sub><sup>0</sup>
+                  </td>
                   <td className="border border-slate-300 px-2 py-1.5 text-center">МДж/кг / м³/кг</td>
                   <td className="border border-slate-300 px-3 py-1.5 text-right font-mono tabular-nums">
                     {fmtNum(input.Qn, 2)} / {fmtNum(input.L0g, 2)}
@@ -192,7 +211,9 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({ result, onRequestE
                 </tr>
                 <tr>
                   <td className="border border-slate-300 px-3 py-1.5">Коэффициент уноса золы, избыток воздуха, потери</td>
-                  <td className="border border-slate-300 px-2 py-1.5 text-center font-mono">f / α / q<sub>3</sub> / q<sub>4</sub></td>
+                  <td className="border border-slate-300 px-2 py-1.5 text-center font-mono">
+                    f / α / q<sub>3</sub> / q<sub>4</sub>
+                  </td>
                   <td className="border border-slate-300 px-2 py-1.5 text-center">— / — / % / %</td>
                   <td className="border border-slate-300 px-3 py-1.5 text-right font-mono tabular-nums">
                     {fmtNum(input.fAsh, 4)} / {fmtNum(input.alphaAir, 2)} / {fmtNum(input.q3, 2)} / {fmtNum(input.q4, 1)}
@@ -201,7 +222,9 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({ result, onRequestE
                 </tr>
                 <tr>
                   <td className="border border-slate-300 px-3 py-1.5">Золоуловитель и степень очистки</td>
-                  <td className="border border-slate-300 px-2 py-1.5 text-center font-mono">η<sub>з</sub></td>
+                  <td className="border border-slate-300 px-2 py-1.5 text-center font-mono">
+                    η<sub>з</sub>
+                  </td>
                   <td className="border border-slate-300 px-2 py-1.5 text-center">доли ед.</td>
                   <td className="border border-slate-300 px-3 py-1.5 text-right font-mono tabular-nums">
                     {fmtNum(input.etaZ, 2)} ({input.ashCollectorName})
@@ -210,7 +233,9 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({ result, onRequestE
                 </tr>
                 <tr>
                   <td className="border border-slate-300 px-3 py-1.5">Параметры дымовой трубы</td>
-                  <td className="border border-slate-300 px-2 py-1.5 text-center font-mono">H / w<sub>0</sub> / t<sub>д</sub></td>
+                  <td className="border border-slate-300 px-2 py-1.5 text-center font-mono">
+                    H / w<sub>0</sub> / t<sub>д</sub>
+                  </td>
                   <td className="border border-slate-300 px-2 py-1.5 text-center">м / м/с / °C</td>
                   <td className="border border-slate-300 px-3 py-1.5 text-right font-mono tabular-nums">
                     {fmtNum(input.H, 1)} / {fmtNum(input.w0, 1)} / {fmtNum(input.tGas, 0)}
@@ -241,17 +266,22 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({ result, onRequestE
             {input.cityName}) приняты: коэффициент температурной стратификации атмосферы{' '}
             <span className="font-mono font-semibold">A = {fmtNum(input.A, 0)}</span>, средняя максимальная
             температура наружного воздуха наиболее жаркого месяца года{' '}
-            <span className="font-mono font-semibold">t<sub>в</sub> = {fmtNum(input.tAir, 1)} °C</span>,
-            коэффициент рельефа местности{' '}
-            <span className="font-mono font-semibold">η<sub>р</sub> = {fmtNum(input.etaRelief, 2)}</span>,
-            фоновая концентрация загрязняющих веществ{' '}
+            <span className="font-mono font-semibold">
+              t<sub>в</sub> = {fmtNum(input.tAir, 1)} °C
+            </span>
+            , коэффициент рельефа местности{' '}
+            <span className="font-mono font-semibold">
+              η<sub>р</sub> = {fmtNum(input.etaRelief, 2)}
+            </span>
+            , фоновая концентрация загрязняющих веществ{' '}
             <span className="font-mono font-semibold">
               C<sub>ф,i</sub> = {fmtNum(input.backgroundRatio, 2)} · ПДК<sub>мр,i</sub>
             </span>
-            . Повторяемость направлений ветра P<sub>p</sub> (%) по 8 румбам: С = {input.windRose.N}%, СВ ={' '}
-            {input.windRose.NE}%, В = {input.windRose.E}%, ЮВ = {input.windRose.SE}%, Ю = {input.windRose.S}%,
-            ЮЗ = {input.windRose.SW}%, З = {input.windRose.W}%, СЗ = {input.windRose.NW}%.
+            . Повторяемость направлений ветра P<sub>p</sub> (%) по 8 румбам представлена на чертеже (рисунок 2.1).
           </p>
+
+          {/* Чертеж 2.1 — Роза ветров */}
+          <Drawing2_1_WindRose result={result} />
         </section>
 
         {/* Раздел 3 */}
@@ -260,70 +290,272 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({ result, onRequestE
             3. Расчет количества выбросов загрязняющих веществ в атмосферу при сжигании топлива
           </h2>
 
-          <FormulaBlock
+          <p>
+            Принципиальная технологическая схема тракта дымоудаления и очистки дымовых газов проектируемой котельной
+            приведена на рисунке 3.1.
+          </p>
+
+          {/* Чертеж 3.1 — Принципиальная схема котельной, золоуловителя и дымовой трубы */}
+          <Drawing3_1_TechScheme result={result} />
+
+          <GostEquationBlock
             eqNo="3.1"
-            title="Пересчет годового расхода топлива в секундный и часовой расход (Хрусталев Б.М., с. 474)"
-            formula="B_с = (B_т · 10⁶) / (τ · 3600) [г/с] ;  B_ч = (B_т · 10³) / τ [кг/ч]"
+            title="Пересчет годового расхода топлива в секундный и часовой расход"
+            source="Хрусталев Б.М., с. 474"
+            symbolicEquation={
+              <>
+                <i>B</i>
+                <sub>с</sub> ={' '}
+                <Frac
+                  num={
+                    <>
+                      <i>B</i>
+                      <sub>т</sub> · 10<sup>6</sup>
+                    </>
+                  }
+                  den={
+                    <>
+                      <i>τ</i> · 3600
+                    </>
+                  }
+                />{' '}
+                [г/с] ; &nbsp;&nbsp; <i>B</i>
+                <sub>ч</sub> ={' '}
+                <Frac
+                  num={
+                    <>
+                      <i>B</i>
+                      <sub>т</sub> · 10<sup>3</sup>
+                    </>
+                  }
+                  den={<i>τ</i>}
+                />{' '}
+                [кг/ч]
+              </>
+            }
             legend={[
-              `где B_т = ${fmtNum(input.BtYearTons, 0)} т/год — годовой расход топлива (по заданию);`,
+              `где B_т = ${fmtNum(input.BtYearTons, 0)} т/год — годовой расход топлива котельной (по заданию);`,
               `τ = ${fmtNum(input.tauHours, 0)} ч/год — годовой фонд рабочего времени котельной (по заданию);`,
-              `10⁶ — перевод тонн в граммы; 3600 — число секунд в часе.`,
+              `10⁶ — коэффициент перевода тонн в граммы (1 т = 10⁶ г); 3600 — число секунд в одном часе.`,
             ]}
-            substitution={`B_с = (${fmtNum(input.BtYearTons, 0)} · 10⁶) / (${fmtNum(input.tauHours, 0)} · 3600) = ${fmtNum(section3.BsGs, 2)} г/с (${fmtNum(section3.BsKgs, 5)} кг/с; B_ч = ${fmtNum(section3.BhKgh, 2)} кг/ч).`}
+            substitutionEquation={
+              <>
+                <i>B</i>
+                <sub>с</sub> ={' '}
+                <Frac
+                  num={
+                    <>
+                      {fmtNum(input.BtYearTons, 0)} · 10<sup>6</sup>
+                    </>
+                  }
+                  den={<>{fmtNum(input.tauHours, 0)} · 3600</>}
+                />{' '}
+                = <b>{fmtNum(section3.BsGs, 2)} г/с</b> ({fmtNum(section3.BsKgs, 5)} кг/с) ; &nbsp;&nbsp; <i>B</i>
+                <sub>ч</sub> ={' '}
+                <Frac
+                  num={
+                    <>
+                      {fmtNum(input.BtYearTons, 0)} · 10<sup>3</sup>
+                    </>
+                  }
+                  den={<>{fmtNum(input.tauHours, 0)}</>}
+                />{' '}
+                = <b>{fmtNum(section3.BhKgh, 2)} кг/ч</b>
+              </>
+            }
           />
 
-          <FormulaBlock
+          <GostEquationBlock
             eqNo="3.2"
-            title="3.1 Выброс твердых частиц (летучей золы) [Хрусталев Б.М., с. 474, формула (6.12)]"
-            formula="M_тв = B_с · A^p · f · (1 − η_з) [г/с] ;  M'_тв = M_тв · τ · 3600 · 10⁻⁶ [т/год]"
+            title="3.1 Массовый и валовой выброс твердых частиц (летучей золы)"
+            source="Хрусталев Б.М., с. 474, формулы (6.12), (6.13)"
+            symbolicEquation={
+              <>
+                <i>M</i>
+                <sub>тв</sub> = <i>B</i>
+                <sub>с</sub> · <i>A</i>
+                <sup>p</sup> · <i>f</i> · (1 − <i>η</i>
+                <sub>з</sub>) [г/с] ; &nbsp;&nbsp; <i>M&apos;</i>
+                <sub>тв</sub> = <i>M</i>
+                <sub>тв</sub> · <i>τ</i> · 3600 · 10<sup>−6</sup> [т/год]
+              </>
+            }
             legend={[
-              `где B_с = ${fmtNum(section3.BsGs, 2)} г/с — секундный расход топлива (из ф. 3.1);`,
+              `где B_с = ${fmtNum(section3.BsGs, 2)} г/с — секундный расход топлива (из уравнения 3.1);`,
               `A^p = ${fmtNum(input.Ap, 1)} % — зольность рабочего топлива марки «${input.fuelMark}» (принята по Таблице 6.12, с. 475);`,
               `f = ${fmtNum(input.fAsh, 4)} — коэффициент уноса золы дымовыми газами для топки «${input.furnaceName}» (принят по Таблицам 6.13 и 6.14, с. 478–479, табличное значение уменьшено в 100 раз);`,
               `η_з = ${fmtNum(input.etaZ, 2)} — степень очистки дымовых газов в золоуловителе «${input.ashCollectorName}» (Таблица 6.10, с. 471).`,
             ]}
-            substitution={`M_тв = ${fmtNum(section3.BsGs, 2)} · ${fmtNum(input.Ap, 1)} · ${fmtNum(input.fAsh, 4)} · (1 − ${fmtNum(input.etaZ, 2)}) = ${fmtNum(section3.mAshGs, 2)} г/с (${fmtNum(section3.mAshTonsYear, 2)} т/год).`}
-            note={`Без золоуловителя (при η_з = 0): M_тв,0 = ${fmtNum(section3.mAshUnpurifiedGs, 2)} г/с (${fmtNum(section3.mAshUnpurifiedTonsYear, 2)} т/год). При η_з = 0,98: M_тв(0,98) = ${fmtNum(etaComparison.eta098.mAshGs, 2)} г/с (${fmtNum(etaComparison.eta098.mAshTonsYear, 2)} т/год).`}
+            substitutionEquation={
+              <>
+                <i>M</i>
+                <sub>тв</sub> = {fmtNum(section3.BsGs, 2)} · {fmtNum(input.Ap, 1)} · {fmtNum(input.fAsh, 4)} · (1 −{' '}
+                {fmtNum(input.etaZ, 2)}) = <b>{fmtNum(section3.mAshGs, 2)} г/с</b> ; &nbsp;&nbsp; <i>M&apos;</i>
+                <sub>тв</sub> = {fmtNum(section3.mAshGs, 2)} · {fmtNum(input.tauHours, 0)} · 3600 · 10<sup>−6</sup> ={' '}
+                <b>{fmtNum(section3.mAshTonsYear, 2)} т/год</b>
+              </>
+            }
+            note={`Без газоочистки (при η_з = 0): M_тв,0 = ${fmtNum(section3.mAshUnpurifiedGs, 2)} г/с (${fmtNum(section3.mAshUnpurifiedTonsYear, 2)} т/год). При η_з = 0,98: M_тв(0,98) = ${fmtNum(etaComparison.eta098.mAshGs, 2)} г/с (${fmtNum(etaComparison.eta098.mAshTonsYear, 2)} т/год).`}
           />
 
-          <FormulaBlock
+          <GostEquationBlock
             eqNo="3.3"
-            title="3.2 Выброс диоксида серы (SO₂) [Хрусталев Б.М., с. 478, формула (6.15)]"
-            formula="M_SO2 = 0,02 · B_с · S^p · (1 − η'_SO2) · (1 − η''_SO2) [г/с] ;  M'_SO2 = M_SO2 · τ · 3600 · 10⁻⁶ [т/год]"
+            title="3.2 Массовый и валовой выброс диоксида серы (SO₂)"
+            source="Хрусталев Б.М., с. 478, формула (6.15)"
+            symbolicEquation={
+              <>
+                <i>M</i>
+                <sub>
+                  SO<sub>2</sub>
+                </sub>{' '}
+                = 0,02 · <i>B</i>
+                <sub>с</sub> · <i>S</i>
+                <sup>p</sup> · (1 − <i>η&apos;</i>
+                <sub>
+                  SO<sub>2</sub>
+                </sub>
+                ) · (1 − <i>η&apos;&apos;</i>
+                <sub>
+                  SO<sub>2</sub>
+                </sub>
+                ) [г/с] ; &nbsp;&nbsp; <i>M&apos;</i>
+                <sub>
+                  SO<sub>2</sub>
+                </sub>{' '}
+                = <i>M</i>
+                <sub>
+                  SO<sub>2</sub>
+                </sub>{' '}
+                · <i>τ</i> · 3600 · 10<sup>−6</sup> [т/год]
+              </>
+            }
             legend={[
-              `где 0,02 — стехиометрический коэффициент пересчета серы в SO₂ (μ_SO2 / (100 · μ_S) = 64 / 3200 = 0,02);`,
+              `где 0,02 = μ_SO2 / (100 · μ_S) = 64 / 3200 — стехиометрический коэффициент пересчета серы в диоксид серы SO₂;`,
               `B_с = ${fmtNum(section3.BsGs, 2)} г/с — секундный расход топлива;`,
-              `S^p = ${fmtNum(input.Sp, 2)} % — содержание серы в рабочем топливе (принято по Таблице 6.12, с. 475);`,
-              `η'_SO2 = ${fmtNum(input.etaSO2Primary, 2)} — доля оксидов серы, связываемых летучей золой в котле (с. 478);`,
-              `η''_SO2 = ${fmtNum(input.etaSO2Secondary, 2)} — доля оксидов серы, улавливаемых в золоуловителе попутно с твердыми частицами (для сухого аппарата η''_SO2 = 0).`,
+              `S^p = ${fmtNum(input.Sp, 2)} % — содержание серы в рабочем топливе (Таблица 6.12, с. 475);`,
+              `η'_SO2 = ${fmtNum(input.etaSO2Primary, 2)} — доля оксидов серы, связываемых летучей золой в газоходах котла (с. 478);`,
+              `η''_SO2 = ${fmtNum(input.etaSO2Secondary, 2)} — доля оксидов серы, улавливаемых в золоуловителе попутно с твердыми частицами.`,
             ]}
-            substitution={`M_SO2 = 0,02 · ${fmtNum(section3.BsGs, 2)} · ${fmtNum(input.Sp, 2)} · (1 − ${fmtNum(input.etaSO2Primary, 2)}) · (1 − ${fmtNum(input.etaSO2Secondary, 2)}) = ${fmtNum(section3.mSo2Gs, 2)} г/с (${fmtNum(section3.mSo2TonsYear, 2)} т/год).`}
+            substitutionEquation={
+              <>
+                <i>M</i>
+                <sub>
+                  SO<sub>2</sub>
+                </sub>{' '}
+                = 0,02 · {fmtNum(section3.BsGs, 2)} · {fmtNum(input.Sp, 2)} · (1 − {fmtNum(input.etaSO2Primary, 2)}) ·
+                (1 − {fmtNum(input.etaSO2Secondary, 2)}) = <b>{fmtNum(section3.mSo2Gs, 2)} г/с</b> (
+                <b>{fmtNum(section3.mSo2TonsYear, 2)} т/год</b>)
+              </>
+            }
           />
 
-          <FormulaBlock
+          <GostEquationBlock
             eqNo="3.4"
-            title="3.3 Выброс оксида углерода (CO) [Хрусталев Б.М., с. 479, формулы (6.16) и (6.17)]"
-            formula="C_CO = q_3 · R · Q_н^p [кг/т] ;  M_CO = 0,001 · B_с · C_CO · (1 − q_4 / 100) [г/с]"
+            title="3.3 Выход и массовый выброс оксида углерода (CO)"
+            source="Хрусталев Б.М., с. 479, формулы (6.16) и (6.17)"
+            symbolicEquation={
+              <>
+                <i>C</i>
+                <sub>CO</sub> = <i>q</i>
+                <sub>3</sub> · <i>R</i> · <i>Q</i>
+                <sub>н</sub>
+                <sup>p</sup> [кг/т] ; &nbsp;&nbsp; <i>M</i>
+                <sub>CO</sub> = 0,001 · <i>B</i>
+                <sub>с</sub> · <i>C</i>
+                <sub>CO</sub> ·{' '}
+                <span>
+                  (1 − <Frac num={<><i>q</i><sub>4</sub></>} den={100} />)
+                </span>{' '}
+                [г/с]
+              </>
+            }
             legend={[
-              `где q_3 = ${fmtNum(input.q3, 2)} % — потери теплоты от химической неполноты сгорания топлива (приняты по Таблице 6.14, с. 479);`,
-              `R = ${fmtNum(input.Rco, 2)} — коэффициент, учитывающий долю потери теплоты q_3 за счет наличия оксида углерода CO (с. 479: для твердого топлива R = 1,0; для мазута 0,65; для газа 0,5);`,
+              `где q_3 = ${fmtNum(input.q3, 2)} % — потери теплоты от химической неполноты сгорания топлива (Таблица 6.14, с. 479);`,
+              `R = ${fmtNum(input.Rco, 2)} — доля потери теплоты q_3, обусловленная наличием в продуктах сгорания оксида углерода CO (с. 479: для твердого топлива R = 1,0; для мазута R = 0,65; для газа R = 0,5);`,
               `Q_н^p = ${fmtNum(input.Qn, 2)} МДж/кг — низшая теплота сгорания рабочего топлива (Таблица 6.12, с. 475);`,
               `q_4 = ${fmtNum(input.q4, 2)} % — потери теплоты от механической неполноты сгорания топлива (Таблица 6.14, с. 479).`,
             ]}
-            substitution={`C_CO = ${fmtNum(input.q3, 2)} · ${fmtNum(input.Rco, 2)} · ${fmtNum(input.Qn, 2)} = ${fmtNum(section3.cCoKgTon, 2)} кг/т;  M_CO = 0,001 · ${fmtNum(section3.BsGs, 2)} · ${fmtNum(section3.cCoKgTon, 2)} · (1 − ${fmtNum(input.q4, 1)} / 100) = ${fmtNum(section3.mCoGs, 2)} г/с (${fmtNum(section3.mCoTonsYear, 2)} т/год).`}
+            substitutionEquation={
+              <>
+                <i>C</i>
+                <sub>CO</sub> = {fmtNum(input.q3, 2)} · {fmtNum(input.Rco, 2)} · {fmtNum(input.Qn, 2)} ={' '}
+                <b>{fmtNum(section3.cCoKgTon, 2)} кг/т</b> ; &nbsp;&nbsp; <i>M</i>
+                <sub>CO</sub> = 0,001 · {fmtNum(section3.BsGs, 2)} · {fmtNum(section3.cCoKgTon, 2)} ·{' '}
+                <span>
+                  (1 − <Frac num={fmtNum(input.q4, 1)} den={100} />)
+                </span>{' '}
+                = <b>{fmtNum(section3.mCoGs, 2)} г/с</b> (<b>{fmtNum(section3.mCoTonsYear, 2)} т/год</b>)
+              </>
+            }
           />
 
-          <FormulaBlock
+          <GostEquationBlock
             eqNo="3.5"
-            title="3.4 Тепловая мощность топки Q_p и выброс диоксида азота (NO₂) [Хрусталев Б.М., с. 480–481, ф. (6.18), Рис. 6.2]"
-            formula="Q_p = (Q_н^p · 10³ · B_т · 10³) / (3600 · τ) [кВт] ;  M_NO2 = 0,001 · B_с · Q_н^p · K_NO2 · (1 − β) [г/с]"
+            title="3.4 Тепловая мощность топки Q_p и массовый выброс диоксида азота (NO₂)"
+            source="Хрусталев Б.М., с. 480–481, формула (6.18), Рис. 6.2"
+            symbolicEquation={
+              <>
+                <i>Q</i>
+                <sub>p</sub> ={' '}
+                <Frac
+                  num={
+                    <>
+                      <i>Q</i>
+                      <sub>н</sub>
+                      <sup>p</sup> · 10<sup>3</sup> · <i>B</i>
+                      <sub>т</sub> · 10<sup>3</sup>
+                    </>
+                  }
+                  den={
+                    <>
+                      3600 · <i>τ</i>
+                    </>
+                  }
+                />{' '}
+                [кВт] ; &nbsp;&nbsp; <i>M</i>
+                <sub>
+                  NO<sub>2</sub>
+                </sub>{' '}
+                = 0,001 · <i>B</i>
+                <sub>с</sub> · <i>Q</i>
+                <sub>н</sub>
+                <sup>p</sup> · <i>K</i>
+                <sub>
+                  NO<sub>2</sub>
+                </sub>{' '}
+                · (1 − <i>β</i>) [г/с]
+              </>
+            }
             legend={[
               `где Q_p = ${fmtNum(section3.QpKw, 0)} кВт (${fmtNum(section3.QpMw, 3)} МВт) — тепловая мощность топки котла;`,
-              `K_NO2 = ${fmtNum(section3.effectiveKno2, 3)} кг/ГДж — удельный выброс оксидов азота на 1 ГДж тепла, определенный по графику Рис. 6.2 (Хрусталев Б.М., с. 480, кривая №${input.no2CurveGroup}) при Q_p = ${fmtNum(section3.QpMw, 2)} МВт;`,
-              `β = ${fmtNum(input.betaNo2, 2)} — степень снижения выбросов NO₂ за счет технических решений (при отсутствии специальных мероприятий β = 0).`,
+              `K_NO2 = ${fmtNum(section3.effectiveKno2, 3)} кг/ГДж — удельный выброс оксидов азота на 1 ГДж тепла, определенный по графику Рис. 6.2 (кривая №${input.no2CurveGroup}, рисунок 3.2) при Q_p = ${fmtNum(section3.QpMw, 2)} МВт;`,
+              `β = ${fmtNum(input.betaNo2, 2)} — степень снижения выбросов NO₂ за счет технических решений (с. 480).`,
             ]}
-            substitution={`Q_p = (${fmtNum(input.Qn, 2)} · 10³ · ${fmtNum(input.BtYearTons, 0)} · 10³) / (3600 · ${fmtNum(input.tauHours, 0)}) = ${fmtNum(section3.QpKw, 0)} кВт;  M_NO2 = 0,001 · ${fmtNum(section3.BsGs, 2)} · ${fmtNum(input.Qn, 2)} · ${fmtNum(section3.effectiveKno2, 3)} · (1 − ${fmtNum(input.betaNo2, 2)}) = ${fmtNum(section3.mNo2Gs, 2)} г/с (${fmtNum(section3.mNo2TonsYear, 2)} т/год).`}
+            substitutionEquation={
+              <>
+                <i>Q</i>
+                <sub>p</sub> ={' '}
+                <Frac
+                  num={
+                    <>
+                      {fmtNum(input.Qn, 2)} · 10<sup>3</sup> · {fmtNum(input.BtYearTons, 0)} · 10<sup>3</sup>
+                    </>
+                  }
+                  den={<>3600 · {fmtNum(input.tauHours, 0)}</>}
+                />{' '}
+                = <b>{fmtNum(section3.QpKw, 0)} кВт</b> ({fmtNum(section3.QpMw, 3)} МВт) ; &nbsp;&nbsp; <i>M</i>
+                <sub>
+                  NO<sub>2</sub>
+                </sub>{' '}
+                = 0,001 · {fmtNum(section3.BsGs, 2)} · {fmtNum(input.Qn, 2)} · {fmtNum(section3.effectiveKno2, 3)} · (1
+                − {fmtNum(input.betaNo2, 2)}) = <b>{fmtNum(section3.mNo2Gs, 2)} г/с</b> (
+                <b>{fmtNum(section3.mNo2TonsYear, 2)} т/год</b>)
+              </>
+            }
           />
+
+          {/* Чертеж 3.2 — График определения K_NO2 по рис. 6.2 */}
+          <Drawing3_2_Kno2Graph result={result} />
         </section>
 
         {/* Раздел 4 */}
@@ -332,58 +564,352 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({ result, onRequestE
             4. Анализ выбросов загрязняющих веществ, группа суммации и расчет НДВ
           </h2>
 
-          <FormulaBlock
+          <GostEquationBlock
             eqNo="4.1"
-            title="4.1 Объемный расход дымовых газов L_д и концентрации примесей C_i [Хрусталев Б.М., с. 496, ф. (6.56)–(6.57)]"
-            formula="L_д = α · L_г^0 · (T_д / (273 + t_н.у.)) · B_с · 10⁻³ [м³/с] ;  C_i = M_i / L_д [г/м³]"
+            title="4.1 Объемный расход дымовых газов L_д и концентрации примесей C_i на выходе из трубы"
+            source="Хрусталев Б.М., с. 496, формулы (6.56)–(6.57)"
+            symbolicEquation={
+              <>
+                <i>L</i>
+                <sub>д</sub> = <i>α</i> · <i>L</i>
+                <sub>г</sub>
+                <sup>0</sup> ·{' '}
+                <Frac
+                  num={
+                    <>
+                      <i>T</i>
+                      <sub>д</sub>
+                    </>
+                  }
+                  den={
+                    <>
+                      273 + <i>t</i>
+                      <sub>н.у.</sub>
+                    </>
+                  }
+                />{' '}
+                · <i>B</i>
+                <sub>с</sub> · 10<sup>−3</sup> [м³/с] ; &nbsp;&nbsp; <i>C</i>
+                <sub>i</sub> ={' '}
+                <Frac
+                  num={
+                    <>
+                      <i>M</i>
+                      <sub>i</sub>
+                    </>
+                  }
+                  den={
+                    <>
+                      <i>L</i>
+                      <sub>д</sub>
+                    </>
+                  }
+                />{' '}
+                [г/м³]
+              </>
+            }
             legend={[
               `где α = ${fmtNum(input.alphaAir, 2)} — коэффициент избытка воздуха (Таблица 6.14, с. 479);`,
-              `L_г^0 = ${fmtNum(input.L0g, 2)} м³/кг — теоретический объем сухих дымовых газов (Таблица 6.12, с. 475);`,
-              `T_д = 273 + t_д = 273 + ${fmtNum(input.tGas, 0)} = ${fmtNum(section4.TgasK, 0)} К — абсолютная температура дымовых газов на выходе из трубы;`,
-              `273 + t_н.у. = 273 + 20 = 293 К — абсолютная температура при нормальных условиях;`,
-              `B_с · 10⁻³ = ${fmtNum(section3.BsKgs, 5)} кг/с — расход топлива в кг/с; M_i — массовый выброс i-го вещества, г/с.`,
+              `L_г^0 = ${fmtNum(input.L0g, 2)} м³/кг — теоретический объем сухих дымовых газов при нормальных условиях (Таблица 6.12, с. 475);`,
+              `T_д = 273 + t_д = 273 + ${fmtNum(input.tGas, 0)} = ${fmtNum(section4.TgasK, 0)} К — абсолютная температура уходящих дымовых газов;`,
+              `273 + t_н.у. = 273 + 20 = 293 К — абсолютная температура при нормальных условиях (t_н.у. = 20 °C);`,
+              `B_с · 10⁻³ = ${fmtNum(section3.BsKgs, 5)} кг/с — секундный расход топлива в кг/с; M_i — массовый выброс i-го вещества, г/с.`,
             ]}
-            substitution={`L_д = ${fmtNum(input.alphaAir, 2)} · ${fmtNum(input.L0g, 2)} · (${fmtNum(section4.TgasK, 0)} / 293) · ${fmtNum(section3.BsKgs, 5)} = ${fmtNum(section4.LdM3s, 2)} м³/с;  C_тв = ${fmtNum(ashRow.mGs, 2)}/${fmtNum(section4.LdM3s, 2)} = ${fmtNum(ashRow.cExitGm3, 4)} г/м³;  C_SO2 = ${fmtNum(so2Row.mGs, 2)}/${fmtNum(section4.LdM3s, 2)} = ${fmtNum(so2Row.cExitGm3, 4)} г/м³;  C_CO = ${fmtNum(coRow.mGs, 2)}/${fmtNum(section4.LdM3s, 2)} = ${fmtNum(coRow.cExitGm3, 4)} г/м³;  C_NO2 = ${fmtNum(no2Row.mGs, 2)}/${fmtNum(section4.LdM3s, 2)} = ${fmtNum(no2Row.cExitGm3, 4)} г/м³.`}
+            substitutionEquation={
+              <>
+                <i>L</i>
+                <sub>д</sub> = {fmtNum(input.alphaAir, 2)} · {fmtNum(input.L0g, 2)} ·{' '}
+                <Frac num={fmtNum(section4.TgasK, 0)} den={293} /> · {fmtNum(section3.BsKgs, 5)} ={' '}
+                <b>{fmtNum(section4.LdM3s, 2)} м³/с</b> ; &nbsp; <i>C</i>
+                <sub>тв</sub> = <Frac num={fmtNum(ashRow.mGs, 2)} den={fmtNum(section4.LdM3s, 2)} /> ={' '}
+                <b>{fmtNum(ashRow.cExitGm3, 4)} г/м³</b> ; &nbsp; <i>C</i>
+                <sub>
+                  SO<sub>2</sub>
+                </sub>{' '}
+                = <Frac num={fmtNum(so2Row.mGs, 2)} den={fmtNum(section4.LdM3s, 2)} /> ={' '}
+                <b>{fmtNum(so2Row.cExitGm3, 4)} г/м³</b> ; &nbsp; <i>C</i>
+                <sub>CO</sub> = <Frac num={fmtNum(coRow.mGs, 2)} den={fmtNum(section4.LdM3s, 2)} /> ={' '}
+                <b>{fmtNum(coRow.cExitGm3, 4)} г/м³</b> ; &nbsp; <i>C</i>
+                <sub>
+                  NO<sub>2</sub>
+                </sub>{' '}
+                = <Frac num={fmtNum(no2Row.mGs, 2)} den={fmtNum(section4.LdM3s, 2)} /> ={' '}
+                <b>{fmtNum(no2Row.cExitGm3, 4)} г/м³</b>
+              </>
+            }
           />
 
-          <FormulaBlock
+          <GostEquationBlock
             eqNo="4.2"
-            title="Группа суммации №7 (NO₂ + SO₂), приведенная к диоксиду азота [Хрусталев Б.М., с. 497, ф. (6.58)–(6.59), Прил. 6.4]"
-            formula="C_п = C_NO2 + C_SO2 · (ПДК_NO2 / ПДК_SO2) [г/м³] ;  M_п = M_NO2 + M_SO2 · (ПДК_NO2 / ПДК_SO2) [г/с]"
+            title="Приведенная концентрация C_п и приведенный выброс M_п группы суммации №7 (NO₂ + SO₂)"
+            source="Хрусталев Б.М., с. 497, формулы (6.58)–(6.59), Приложение 6.4"
+            symbolicEquation={
+              <>
+                <i>C</i>
+                <sub>п</sub> = <i>C</i>
+                <sub>
+                  NO<sub>2</sub>
+                </sub>{' '}
+                + <i>C</i>
+                <sub>
+                  SO<sub>2</sub>
+                </sub>{' '}
+                ·{' '}
+                <Frac
+                  num={
+                    <>
+                      ПДК
+                      <sub>
+                        NO<sub>2</sub>
+                      </sub>
+                    </>
+                  }
+                  den={
+                    <>
+                      ПДК
+                      <sub>
+                        SO<sub>2</sub>
+                      </sub>
+                    </>
+                  }
+                />{' '}
+                [г/м³] ; &nbsp;&nbsp; <i>M</i>
+                <sub>п</sub> = <i>M</i>
+                <sub>
+                  NO<sub>2</sub>
+                </sub>{' '}
+                + <i>M</i>
+                <sub>
+                  SO<sub>2</sub>
+                </sub>{' '}
+                ·{' '}
+                <Frac
+                  num={
+                    <>
+                      ПДК
+                      <sub>
+                        NO<sub>2</sub>
+                      </sub>
+                    </>
+                  }
+                  den={
+                    <>
+                      ПДК
+                      <sub>
+                        SO<sub>2</sub>
+                      </sub>
+                    </>
+                  }
+                />{' '}
+                [г/с]
+              </>
+            }
             legend={[
               `где ПДК_NO2 = ${fmtNum(no2Row.pdkMr, 3)} мг/м³ — максимально разовая ПДК наиболее токсичного компонента группы суммации (диоксида азота, Приложение 6.3, с. 529);`,
-              `ПДК_SO2 = ${fmtNum(so2Row.pdkMr, 2)} мг/м³ — максимально разовая ПДК диоксида серы (Приложение 6.3, с. 530);`,
-              `ПДК_CO = ${fmtNum(coRow.pdkMr, 1)} мг/м³ — максимально разовая ПДК оксида углерода (Приложение 6.3, с. 530).`,
+              `ПДК_SO2 = ${fmtNum(so2Row.pdkMr, 2)} мг/м³ — максимально разовая ПДК диоксида серы (Приложение 6.3, с. 530).`,
             ]}
-            substitution={`C_п(NO2+SO2) = ${fmtNum(no2Row.cExitGm3, 4)} + ${fmtNum(so2Row.cExitGm3, 4)} · (${fmtNum(no2Row.pdkMr, 3)} / ${fmtNum(so2Row.pdkMr, 2)}) = ${fmtNum(section4.strictGroup7.cSummationGm3, 4)} г/м³ ;  M_п(NO2+SO2) = ${fmtNum(section3.mNo2Gs, 2)} + ${fmtNum(section3.mSo2Gs, 2)} · (${fmtNum(no2Row.pdkMr, 3)} / ${fmtNum(so2Row.pdkMr, 2)}) = ${fmtNum(section4.strictGroup7.mSummationGs, 2)} г/с (${fmtNum(section4.strictGroup7.mSummationTonsYear, 2)} т/год).`}
-            note={`При расширенном учете CO (NO₂ + SO₂ + CO): C_п = ${fmtNum(section4.extendedGroupWithCo.cSummationGm3, 4)} г/м³, M_п = ${fmtNum(section4.extendedGroupWithCo.mSummationGs, 2)} г/с (${fmtNum(section4.extendedGroupWithCo.mSummationTonsYear, 2)} т/год).`}
+            substitutionEquation={
+              <>
+                <i>C</i>
+                <sub>п</sub> = {fmtNum(no2Row.cExitGm3, 4)} + {fmtNum(so2Row.cExitGm3, 4)} ·{' '}
+                <Frac num={fmtNum(no2Row.pdkMr, 3)} den={fmtNum(so2Row.pdkMr, 2)} /> ={' '}
+                <b>{fmtNum(section4.strictGroup7.cSummationGm3, 4)} г/м³</b> ; &nbsp;&nbsp; <i>M</i>
+                <sub>п</sub> = {fmtNum(section3.mNo2Gs, 2)} + {fmtNum(section3.mSo2Gs, 2)} ·{' '}
+                <Frac num={fmtNum(no2Row.pdkMr, 3)} den={fmtNum(so2Row.pdkMr, 2)} /> ={' '}
+                <b>{fmtNum(section4.strictGroup7.mSummationGs, 2)} г/с</b> (
+                <b>{fmtNum(section4.strictGroup7.mSummationTonsYear, 2)} т/год</b>)
+              </>
+            }
+            note={`Справочно при расширенном учете CO (NO₂ + SO₂ + CO): C_п = ${fmtNum(section4.extendedGroupWithCo.cSummationGm3, 4)} г/м³, M_п = ${fmtNum(section4.extendedGroupWithCo.mSummationGs, 2)} г/с (${fmtNum(section4.extendedGroupWithCo.mSummationTonsYear, 2)} т/год).`}
           />
 
-          <FormulaBlock
+          <GostEquationBlock
             eqNo="4.3"
-            title="4.2 Определение доминирующего вещества [Хрусталев Б.М., с. 498–499, ф. (6.60)–(6.63), Табл. 6.15]"
-            formula="D = √((4 · L_д) / (π · w_0)) ;  L_п,i = (10³ · M_i) / ПДК_мр,i ;  R_i = (D / (H + D)) · (C_i / ПДК_мр,i) ;  П_i = L_п,i · R_i"
+            title="4.2 Диаметр устья дымовой трубы D и определение доминирующего вещества"
+            source="Хрусталев Б.М., с. 498–499, формулы (6.60)–(6.63), Таблица 6.15"
+            symbolicEquation={
+              <>
+                <i>D</i> ={' '}
+                <Radical>
+                  <Frac
+                    num={
+                      <>
+                        4 · <i>L</i>
+                        <sub>д</sub>
+                      </>
+                    }
+                    den={
+                      <>
+                        <i>π</i> · <i>w</i>
+                        <sub>0</sub>
+                      </>
+                    }
+                  />
+                </Radical>{' '}
+                [м] ; &nbsp; <i>L</i>
+                <sub>п,i</sub> ={' '}
+                <Frac
+                  num={
+                    <>
+                      10<sup>3</sup> · <i>M</i>
+                      <sub>i</sub>
+                    </>
+                  }
+                  den={
+                    <>
+                      ПДК<sub>мр,i</sub>
+                    </>
+                  }
+                />{' '}
+                ; &nbsp; <i>R</i>
+                <sub>i</sub> ={' '}
+                <Frac
+                  num={<i>D</i>}
+                  den={
+                    <>
+                      <i>H</i> + <i>D</i>
+                    </>
+                  }
+                />{' '}
+                ·{' '}
+                <Frac
+                  num={
+                    <>
+                      <i>C</i>
+                      <sub>i</sub>
+                    </>
+                  }
+                  den={
+                    <>
+                      ПДК<sub>мр,i</sub>
+                    </>
+                  }
+                />{' '}
+                ; &nbsp; <i>П</i>
+                <sub>i</sub> = <i>L</i>
+                <sub>п,i</sub> · <i>R</i>
+                <sub>i</sub>
+              </>
+            }
             legend={[
-              `где D — диаметр устья дымовой трубы, м; w_0 = ${fmtNum(input.w0, 1)} м/с — скорость выхода дымовых газов; H = ${fmtNum(input.H, 1)} м — высота трубы;`,
+              `где D — диаметр устья дымовой трубы, м; w_0 = ${fmtNum(input.w0, 1)} м/с — скорость выхода дымовых газов из устья; H = ${fmtNum(input.H, 1)} м — высота трубы;`,
               `L_п,i — потребный расход воздуха для разбавления выбросов до ПДК_мр,i, м³/с;`,
-              `R_i — безразмерная величина (в соответствии с Таблицей 6.15, с. 499, концентрация C_i подставляется в г/м³, а ПДК_мр,i — в мг/м³);`,
+              `R_i — безразмерная величина (согласно Таблице 6.15, с. 499, C_i подставляется в г/м³, ПДК_мр,i — в мг/м³);`,
               `П_i = L_п,i · R_i — параметр воздействия выброса на окружающую среду, м³/с (вещество с максимальным П_i является доминирующим).`,
             ]}
-            substitution={`D = √((4 · ${fmtNum(section4.LdM3s, 2)}) / (3,1416 · ${fmtNum(input.w0, 1)})) = ${fmtNum(section4.D, 2)} м;  П_тв = ${fmtNum(ashRow.piImpactG, 2)} м³/с;  П_SO2 = ${fmtNum(so2Row.piImpactG, 2)} м³/с;  П_CO = ${fmtNum(coRow.piImpactG, 2)} м³/с;  П_NO2 = ${fmtNum(no2Row.piImpactG, 2)} м³/с;  П_сум = ${fmtNum(sumRow.piImpactG, 2)} м³/с.`}
+            substitutionEquation={
+              <>
+                <i>D</i> ={' '}
+                <Radical>
+                  <Frac num={<>4 · {fmtNum(section4.LdM3s, 2)}</>} den={<>3,1416 · {fmtNum(input.w0, 1)}</>} />
+                </Radical>{' '}
+                = <b>{fmtNum(section4.D, 2)} м</b> ; &nbsp; <i>П</i>
+                <sub>тв</sub> = <b>{fmtNum(ashRow.piImpactG, 2)}</b> ; &nbsp; <i>П</i>
+                <sub>
+                  SO<sub>2</sub>
+                </sub>{' '}
+                = <b>{fmtNum(so2Row.piImpactG, 2)}</b> ; &nbsp; <i>П</i>
+                <sub>CO</sub> = <b>{fmtNum(coRow.piImpactG, 2)}</b> ; &nbsp; <i>П</i>
+                <sub>
+                  NO<sub>2</sub>
+                </sub>{' '}
+                = <b>{fmtNum(no2Row.piImpactG, 2)}</b> ; &nbsp; <i>П</i>
+                <sub>сум</sub> = <b>{fmtNum(sumRow.piImpactG, 2)} м³/с</b>
+              </>
+            }
           />
 
-          <FormulaBlock
+          <GostEquationBlock
             eqNo="4.4"
-            title="4.3 Определение нормативно допустимого выброса НДВ_i [Хрусталев Б.М., с. 499–500, ф. (6.64); ОНД-86]"
-            formula="Δt = t_д − t_в ; f = 10³·(w_0²·D)/(H²·Δt) ; v_м = 0,65·∛((L_д·Δt)/H) ; m = 1/(0,67+0,1√f+0,34∛f) ; НДВ_i = ((ПДК_мр,i − C_ф,i)·H²·∛(L_д·Δt)) / (A·F_i·m·n·η_р)"
+            title="4.3 Вспомогательные параметры ОНД-86 и нормативно допустимый выброс НДВ_i"
+            source="Хрусталев Б.М., с. 499–500, формула (6.64); ОНД-86"
+            symbolicEquation={
+              <>
+                <i>f</i> = 10<sup>3</sup> ·{' '}
+                <Frac
+                  num={
+                    <>
+                      <i>w</i>
+                      <sub>0</sub>
+                      <sup>2</sup> · <i>D</i>
+                    </>
+                  }
+                  den={
+                    <>
+                      <i>H</i>
+                      <sup>2</sup> · Δ<i>t</i>
+                    </>
+                  }
+                />{' '}
+                ; &nbsp; <i>v</i>
+                <sub>м</sub> = 0,65 ·{' '}
+                <Radical index={3}>
+                  <Frac
+                    num={
+                      <>
+                        <i>L</i>
+                        <sub>д</sub> · Δ<i>t</i>
+                      </>
+                    }
+                    den={<i>H</i>}
+                  />
+                </Radical>{' '}
+                ; &nbsp; <i>m</i> ={' '}
+                <Frac
+                  num={1}
+                  den={
+                    <>
+                      0,67 + 0,1<Radical><i>f</i></Radical> + 0,34<Radical index={3}><i>f</i></Radical>
+                    </>
+                  }
+                />{' '}
+                ; &nbsp; НДВ<sub>i</sub> ={' '}
+                <Frac
+                  num={
+                    <>
+                      (ПДК<sub>мр,i</sub> − <i>C</i>
+                      <sub>ф,i</sub>) · <i>H</i>
+                      <sup>2</sup> ·{' '}
+                      <Radical index={3}>
+                        <i>L</i>
+                        <sub>д</sub> · Δ<i>t</i>
+                      </Radical>
+                    </>
+                  }
+                  den={
+                    <>
+                      <i>A</i> · <i>F</i>
+                      <sub>i</sub> · <i>m</i> · <i>n</i> · <i>η</i>
+                      <sub>р</sub>
+                    </>
+                  }
+                />
+              </>
+            }
             legend={[
-              `где A = ${fmtNum(input.A, 0)} — коэффициент температурной стратификации атмосферы (${input.cityName});`,
+              `где Δt = t_д − t_в = ${fmtNum(input.tGas, 1)} − ${fmtNum(input.tAir, 1)} = ${fmtNum(section4.deltaT, 1)} °C — перегрев уходящих газов;`,
+              `A = ${fmtNum(input.A, 0)} — коэффициент температурной стратификации атмосферы (${input.cityName});`,
               `C_ф,i = ${fmtNum(input.backgroundRatio, 2)} · ПДК_мр,i — фоновая концентрация примеси, мг/м³ (с. 499);`,
-              `F_i — коэффициент оседания примеси (с. 500: для газов F = 1,0; для золы при η_з = ${fmtNum(input.etaZ, 2)} принято F_зола = ${fmtNum(section4.sedimentationFAsh, 1)});`,
-              `m = ${fmtNum(section4.mCoeff, 3)}, n = ${fmtNum(section4.nCoeff, 3)} — безразмерные коэффициенты условий выхода газов из трубы (с. 500);`,
-              `η_р = ${fmtNum(input.etaRelief, 2)} — коэффициент рельефа местности.`,
+              `F_i — безразмерный коэффициент скорости оседания примеси (с. 500: для газов F = 1,0; для золы при η_з = ${fmtNum(input.etaZ, 2)} принято F_зола = ${fmtNum(section4.sedimentationFAsh, 1)});`,
+              `m = ${fmtNum(section4.mCoeff, 3)}, n = ${fmtNum(section4.nCoeff, 3)} — коэффициенты условий выхода дымовых газов из устья трубы (с. 500); η_р = ${fmtNum(input.etaRelief, 2)} — коэффициент рельефа.`,
             ]}
-            substitution={`Δt = ${fmtNum(section4.deltaT, 1)} °C; f = ${fmtNum(section4.fOnd, 3)}; v_м = ${fmtNum(section4.vM, 2)} м/с; m = ${fmtNum(section4.mCoeff, 3)}; n = ${fmtNum(section4.nCoeff, 3)};  НДВ_тв = ${fmtNum(ashRow.ndvGs, 2)} г/с (${fmtNum(ashRow.ndvTonsYear, 2)} т/год);  НДВ_SO2 = ${fmtNum(so2Row.ndvGs, 2)} г/с;  НДВ_CO = ${fmtNum(coRow.ndvGs, 2)} г/с;  НДВ_NO2 = ${fmtNum(no2Row.ndvGs, 2)} г/с.`}
+            substitutionEquation={
+              <>
+                <i>f</i> = <b>{fmtNum(section4.fOnd, 3)}</b> ; &nbsp; <i>v</i>
+                <sub>м</sub> = <b>{fmtNum(section4.vM, 2)} м/с</b> ; &nbsp; <i>m</i> ={' '}
+                <b>{fmtNum(section4.mCoeff, 3)}</b> ; &nbsp; <i>n</i> = <b>{fmtNum(section4.nCoeff, 3)}</b> ; &nbsp; НДВ
+                <sub>тв</sub> = <b>{fmtNum(ashRow.ndvGs, 2)} г/с</b> ({fmtNum(ashRow.ndvTonsYear, 2)} т/год) ; &nbsp; НДВ
+                <sub>
+                  SO<sub>2</sub>
+                </sub>{' '}
+                = <b>{fmtNum(so2Row.ndvGs, 2)} г/с</b> ; &nbsp; НДВ<sub>CO</sub> ={' '}
+                <b>{fmtNum(coRow.ndvGs, 2)} г/с</b> ; &nbsp; НДВ
+                <sub>
+                  NO<sub>2</sub>
+                </sub>{' '}
+                = <b>{fmtNum(no2Row.ndvGs, 2)} г/с</b>
+              </>
+            }
           />
 
           <div className="overflow-x-auto">
@@ -391,14 +917,30 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({ result, onRequestE
               <thead>
                 <tr className="bg-slate-50">
                   <th className="border border-slate-300 px-2 py-2 text-left">Вещество (Таблица 4.1)</th>
-                  <th className="border border-slate-300 px-2 py-2 text-right">ПДК<sub>мр</sub></th>
-                  <th className="border border-slate-300 px-2 py-2 text-right">M<sub>i</sub>, г/с</th>
-                  <th className="border border-slate-300 px-2 py-2 text-right">C<sub>i</sub>, г/м³</th>
-                  <th className="border border-slate-300 px-2 py-2 text-right">L<sub>п</sub>, м³/с</th>
-                  <th className="border border-slate-300 px-2 py-2 text-right">R<sub>i</sub></th>
-                  <th className="border border-slate-300 px-2 py-2 text-right">П<sub>i</sub>, м³/с</th>
-                  <th className="border border-slate-300 px-2 py-2 text-right">НДВ<sub>i</sub>, г/с</th>
-                  <th className="border border-slate-300 px-2 py-2 text-right">НДВ'<sub>i</sub>, т/год</th>
+                  <th className="border border-slate-300 px-2 py-2 text-right">
+                    ПДК<sub>мр</sub>
+                  </th>
+                  <th className="border border-slate-300 px-2 py-2 text-right">
+                    M<sub>i</sub>, г/с
+                  </th>
+                  <th className="border border-slate-300 px-2 py-2 text-right">
+                    C<sub>i</sub>, г/м³
+                  </th>
+                  <th className="border border-slate-300 px-2 py-2 text-right">
+                    L<sub>п</sub>, м³/с
+                  </th>
+                  <th className="border border-slate-300 px-2 py-2 text-right">
+                    R<sub>i</sub>
+                  </th>
+                  <th className="border border-slate-300 px-2 py-2 text-right">
+                    П<sub>i</sub>, м³/с
+                  </th>
+                  <th className="border border-slate-300 px-2 py-2 text-right">
+                    НДВ<sub>i</sub>, г/с
+                  </th>
+                  <th className="border border-slate-300 px-2 py-2 text-right">
+                    НДВ&apos;<sub>i</sub>, т/год
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -448,23 +990,56 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({ result, onRequestE
             5. Анализ влияния объекта на окружающую среду (КОП, СЗЗ и ОНД-86)
           </h2>
 
-          <FormulaBlock
+          <GostEquationBlock
             eqNo="5.1"
-            title="5.1 Коэффициент опасности предприятия КОП [Хрусталев Б.М., с. 500–501, формула (6.65)]"
-            formula="КОП = ∑ (M'_i / ПДК_сс,i)^(α_i)"
+            title="5.1 Коэффициент опасности предприятия (КОП)"
+            source="Хрусталев Б.М., с. 500–501, формула (6.65)"
+            symbolicEquation={
+              <>
+                КОП = <SumSign from="i=1" to="n" />{' '}
+                <span>
+                  (
+                  <Frac
+                    num={
+                      <>
+                        <i>M&apos;</i>
+                        <sub>i</sub>
+                      </>
+                    }
+                    den={
+                      <>
+                        ПДК<sub>сс,i</sub>
+                      </>
+                    }
+                  />
+                  )
+                </span>
+                <sup>
+                  <i>α</i>
+                  <sub>i</sub>
+                </sup>
+              </>
+            }
             legend={[
-              `где M'_i — годовой выброс i-го загрязняющего вещества, т/год;`,
-              `ПДК_сс,i — среднесуточная ПДК i-го вещества, мг/м³ (Приложение 6.3, с. 529–533);`,
-              `α_i — безразмерная константа класса опасности (с. 500: 1 кл. — 1,7; 2 кл. [NO₂] — 1,3; 3 кл. [зола, SO₂] — 1,0; 4 кл. [CO] — 0,9).`,
+              `где M'_i — годовой (валовой) выброс i-го загрязняющего вещества, т/год;`,
+              `ПДК_сс,i — среднесуточная предельно допустимая концентрация i-го вещества, мг/м³ (Приложение 6.3, с. 529–533);`,
+              `α_i — безразмерная константа класса опасности вещества (с. 500: 1 кл. — 1,7; 2 кл. [NO₂] — 1,3; 3 кл. [зола, SO₂] — 1,0; 4 кл. [CO] — 0,9).`,
             ]}
-            substitution={
-              section5.kopRows
-                .map(
-                  (r) =>
-                    `КОП(${r.name}) = (${fmtNum(r.mTonsYear, 2)} / ${fmtNum(r.pdkSs, 3)})^${fmtNum(r.alphaKop, 1)} = ${fmtNum(r.kopValue, 2)}`
-                )
-                .join(';  ') +
-              `  ⇒  Суммарный КОП = ${fmtNum(section5.kopTotal, 2)} (${section5.kopCategory} категория опасности, базовая СЗЗ l_0 = ${section5.szzBaseL0} м).`
+            substitutionEquation={
+              <>
+                КОП ={' '}
+                {section5.kopRows.map((r, idx) => (
+                  <React.Fragment key={r.id}>
+                    {idx > 0 && ' + '}
+                    <span>
+                      (<Frac num={fmtNum(r.mTonsYear, 2)} den={fmtNum(r.pdkSs, 3)} />)
+                    </span>
+                    <sup>{fmtNum(r.alphaKop, 1)}</sup>
+                  </React.Fragment>
+                ))}{' '}
+                = <b>{fmtNum(section5.kopTotal, 2)}</b> ({section5.kopCategory} категория, <i>l</i>
+                <sub>0</sub> = {section5.szzBaseL0} м)
+              </>
             }
           />
 
@@ -473,11 +1048,19 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({ result, onRequestE
               <thead>
                 <tr className="bg-slate-50">
                   <th className="border border-slate-300 px-2 py-2 text-left">Вещество (Таблица 5.1)</th>
-                  <th className="border border-slate-300 px-2 py-2 text-right">M'<sub>i</sub>, т/год</th>
-                  <th className="border border-slate-300 px-2 py-2 text-right">ПДК<sub>сс</sub>, мг/м³</th>
+                  <th className="border border-slate-300 px-2 py-2 text-right">
+                    M&apos;<sub>i</sub>, т/год
+                  </th>
+                  <th className="border border-slate-300 px-2 py-2 text-right">
+                    ПДК<sub>сс</sub>, мг/м³
+                  </th>
                   <th className="border border-slate-300 px-2 py-2 text-center">Класс</th>
-                  <th className="border border-slate-300 px-2 py-2 text-right">α<sub>i</sub></th>
-                  <th className="border border-slate-300 px-2 py-2 text-right">КОП<sub>i</sub></th>
+                  <th className="border border-slate-300 px-2 py-2 text-right">
+                    α<sub>i</sub>
+                  </th>
+                  <th className="border border-slate-300 px-2 py-2 text-right">
+                    КОП<sub>i</sub>
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -490,9 +1073,7 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({ result, onRequestE
                     <td className="border border-slate-300 px-2 py-1.5 text-right font-mono tabular-nums">
                       {fmtNum(r.pdkSs, 3)}
                     </td>
-                    <td className="border border-slate-300 px-2 py-1.5 text-center font-mono">
-                      {r.hazardClass}
-                    </td>
+                    <td className="border border-slate-300 px-2 py-1.5 text-center font-mono">{r.hazardClass}</td>
                     <td className="border border-slate-300 px-2 py-1.5 text-right font-mono tabular-nums">
                       {fmtNum(r.alphaKop, 1)}
                     </td>
@@ -514,20 +1095,51 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({ result, onRequestE
             </table>
           </div>
 
-          <FormulaBlock
+          <GostEquationBlock
             eqNo="5.2"
-            title="5.2 Корректировка санитарно-защитной зоны (СЗЗ) по 8 румбам [Хрусталев Б.М., с. 501, ф. (6.66)]"
-            formula="l_p = l_0 · (P_p / P_0) [м]"
+            title="5.2 Корректировка санитарно-защитной зоны (СЗЗ) по 8 румбам розы ветров"
+            source="Хрусталев Б.М., с. 501, формула (6.66)"
+            symbolicEquation={
+              <>
+                <i>l</i>
+                <sub>p</sub> = <i>l</i>
+                <sub>0</sub> ·{' '}
+                <Frac
+                  num={
+                    <>
+                      <i>P</i>
+                      <sub>p</sub>
+                    </>
+                  }
+                  den={
+                    <>
+                      <i>P</i>
+                      <sub>0</sub>
+                    </>
+                  }
+                />{' '}
+                [м] ; &nbsp;&nbsp; <i>l</i>
+                <sub>прин,p</sub> = max(<i>l</i>
+                <sub>0</sub> ; <i>l</i>
+                <sub>p</sub>) [м]
+              </>
+            }
             legend={[
-              `где l_0 = ${section5.szzBaseL0} м — нормативный размер СЗЗ для ${section5.kopCategory} категории опасности;`,
-              `P_p — повторяемость ветров данного румба, %; P_0 = 100 / 8 = 12,5 % — средняя повторяемость одного румба.`,
+              `где l_0 = ${section5.szzBaseL0} м — нормативный размер СЗЗ для предприятия ${section5.kopCategory} категории опасности;`,
+              `P_p — повторяемость ветров данного румба, %; P_0 = 100 / 8 = 12,5 % — среднеарифметическая повторяемость одного румба.`,
             ]}
-            substitution={section5.szzDirections
-              .map(
-                (d) =>
-                  `l_${d.label} = ${section5.szzBaseL0} · (${fmtNum(d.Pp, 1)} / 12,5) = ${fmtNum(d.lpCalculated, 1)} м (принято ${fmtNum(d.lpAccepted, 0)} м)`
-              )
-              .join(';  ')}
+            substitutionEquation={
+              <>
+                {section5.szzDirections.map((d, idx) => (
+                  <React.Fragment key={d.key}>
+                    {idx > 0 && ' ;  '}
+                    <i>l</i>
+                    <sub>{d.label}</sub> = {section5.szzBaseL0} · <Frac num={fmtNum(d.Pp, 1)} den="12,5" /> ={' '}
+                    <b>{fmtNum(d.lpCalculated, 0)} м</b>
+                  </React.Fragment>
+                ))}
+              </>
+            }
           />
 
           <div className="overflow-x-auto">
@@ -544,7 +1156,9 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({ result, onRequestE
               </thead>
               <tbody>
                 <tr>
-                  <td className="border border-slate-300 px-2 py-1.5">Повторяемость P<sub>p</sub>, %</td>
+                  <td className="border border-slate-300 px-2 py-1.5">
+                    Повторяемость P<sub>p</sub>, %
+                  </td>
                   {section5.szzDirections.map((d) => (
                     <td key={d.key} className="border border-slate-300 px-2 py-1.5 text-center font-mono tabular-nums">
                       {fmtNum(d.Pp, 1)}
@@ -552,7 +1166,9 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({ result, onRequestE
                   ))}
                 </tr>
                 <tr>
-                  <td className="border border-slate-300 px-2 py-1.5">Расчетная l<sub>p</sub> = l<sub>0</sub>·P<sub>p</sub>/12,5, м</td>
+                  <td className="border border-slate-300 px-2 py-1.5">
+                    Расчетная l<sub>p</sub> = l<sub>0</sub>·P<sub>p</sub>/12,5, м
+                  </td>
                   {section5.szzDirections.map((d) => (
                     <td key={d.key} className="border border-slate-300 px-2 py-1.5 text-center font-mono tabular-nums">
                       {fmtNum(d.lpCalculated, 0)}
@@ -560,7 +1176,9 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({ result, onRequestE
                   ))}
                 </tr>
                 <tr className="bg-slate-50 font-semibold">
-                  <td className="border border-slate-300 px-2 py-1.5">Принятая СЗЗ max(l<sub>0</sub>, l<sub>p</sub>), м</td>
+                  <td className="border border-slate-300 px-2 py-1.5">
+                    Принятая СЗЗ max(l<sub>0</sub>, l<sub>p</sub>), м
+                  </td>
                   {section5.szzDirections.map((d) => (
                     <td key={d.key} className="border border-slate-300 px-2 py-1.5 text-center font-mono tabular-nums">
                       {fmtNum(d.lpAccepted, 0)}
@@ -571,19 +1189,161 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({ result, onRequestE
             </table>
           </div>
 
-          <FormulaBlock
+          {/* Чертеж 5.1 — Генеральный план СЗЗ по 8 румбам */}
+          <Drawing5_1_SzzPlan result={result} />
+
+          <GostEquationBlock
             eqNo="5.3"
-            title={`5.3 Приземная концентрация доминирующего вещества (${section4.dominantPollutant.shortName}) в точке (X = ${input.pointX} м, Y = ${input.pointY} м) [Хрусталев Б.М., с. 501–505, ф. (6.67)–(6.68); ОНД-86]`}
-            formula="X_м = ((5 − F)/4)·d·H ; C_м = (A·M·F·m·n·η_р)/(H²·∛(L_д·Δt)) ; C_x = S_1·C_м ; C_y = S_2·C_x ; C_действ = C_y + C_ф"
+            title={`5.3 Расстояние до максимума X_м и максимальная приземная концентрация C_м (${section4.dominantPollutant.shortName})`}
+            source="Хрусталев Б.М., с. 501–502, формулы (6.67)–(6.68); ОНД-86"
+            symbolicEquation={
+              <>
+                <i>X</i>
+                <sub>м</sub> ={' '}
+                <Frac
+                  num={
+                    <>
+                      5 − <i>F</i>
+                    </>
+                  }
+                  den={4}
+                />{' '}
+                · <i>d</i> · <i>H</i> [м] ; &nbsp;&nbsp; <i>C</i>
+                <sub>м</sub> ={' '}
+                <Frac
+                  num={
+                    <>
+                      <i>A</i> · <i>M</i> · <i>F</i> · <i>m</i> · <i>n</i> · <i>η</i>
+                      <sub>р</sub>
+                    </>
+                  }
+                  den={
+                    <>
+                      <i>H</i>
+                      <sup>2</sup> ·{' '}
+                      <Radical index={3}>
+                        <i>L</i>
+                        <sub>д</sub> · Δ<i>t</i>
+                      </Radical>
+                    </>
+                  }
+                />{' '}
+                [мг/м³]
+              </>
+            }
             legend={[
-              `где M = ${fmtNum(section4.dominantPollutant.mGs, 2)} г/с — выброс доминирующего вещества; F = ${fmtNum(section4.dominantPollutant.sedimentationF, 1)} — коэффициент оседания;`,
-              `u_м = ${fmtNum(section5.uM, 2)} м/с — опасная скорость ветра; d = ${fmtNum(section5.dCoeff, 2)} — безразмерный коэффициент (с. 502);`,
-              `X_м = ${fmtNum(section5.Xm, 2)} м — расстояние до точки максимальной концентрации C_м = ${fmtNum(section5.Cm, 4)} мг/м³;`,
-              `S_1 = ${fmtNum(section5.S1, 4)} — осевой коэффициент при X / X_м = ${fmtNum(section5.xRatio, 3)} (с. 503);`,
-              `S_2 = ${fmtNum(section5.S2, 4)} — поперечный коэффициент при t_y = ${fmtNum(section5.ty, 4)} (с. 504); C_ф = ${fmtNum(section5.cFonDominant, 4)} мг/м³ — фоновая концентрация.`,
+              `где M = ${fmtNum(section4.dominantPollutant.mGs, 2)} г/с — массовый выброс доминирующего вещества (${section4.dominantPollutant.name});`,
+              `F = ${fmtNum(section4.dominantPollutant.sedimentationF, 1)} — коэффициент скорости оседания доминирующего вещества;`,
+              `u_м = ${fmtNum(section5.uM, 2)} м/с — опасная скорость ветра; d = ${fmtNum(section5.dCoeff, 2)} — безразмерный коэффициент (с. 502).`,
             ]}
-            substitution={`X_м = ((5 − ${fmtNum(section4.dominantPollutant.sedimentationF, 1)})/4) · ${fmtNum(section5.dCoeff, 2)} · ${fmtNum(input.H, 1)} = ${fmtNum(section5.Xm, 1)} м;  C_м = ${fmtNum(section5.Cm, 4)} мг/м³;  C_x = ${fmtNum(section5.S1, 4)} · ${fmtNum(section5.Cm, 4)} = ${fmtNum(section5.Cx, 4)} мг/м³;  C_y = ${fmtNum(section5.S2, 4)} · ${fmtNum(section5.Cx, 4)} = ${fmtNum(section5.Cy, 4)} мг/м³;  C_действ = ${fmtNum(section5.Cy, 4)} + ${fmtNum(section5.cFonDominant, 4)} = ${fmtNum(section5.cEffectivePoint, 4)} мг/м³ (ПДК_мр = ${fmtNum(section5.pdkDominant, 3)} мг/м³ — ${section5.isPointCompliant ? 'норма соблюдена' : 'ПРЕВЫШЕНИЕ ПДК'}).`}
+            substitutionEquation={
+              <>
+                <i>X</i>
+                <sub>м</sub> ={' '}
+                <Frac num={<>5 − {fmtNum(section4.dominantPollutant.sedimentationF, 1)}</>} den={4} /> ·{' '}
+                {fmtNum(section5.dCoeff, 2)} · {fmtNum(input.H, 1)} = <b>{fmtNum(section5.Xm, 2)} м</b> ; &nbsp;&nbsp;{' '}
+                <i>C</i>
+                <sub>м</sub> ={' '}
+                <Frac
+                  num={
+                    <>
+                      {fmtNum(input.A, 0)} · {fmtNum(section4.dominantPollutant.mGs, 2)} ·{' '}
+                      {fmtNum(section4.dominantPollutant.sedimentationF, 1)} · {fmtNum(section4.mCoeff, 3)} ·{' '}
+                      {fmtNum(section4.nCoeff, 3)} · {fmtNum(input.etaRelief, 2)}
+                    </>
+                  }
+                  den={
+                    <>
+                      {fmtNum(input.H, 1)}
+                      <sup>2</sup> ·{' '}
+                      <Radical index={3}>
+                        {fmtNum(section4.LdM3s, 2)} · {fmtNum(section4.deltaT, 1)}
+                      </Radical>
+                    </>
+                  }
+                />{' '}
+                = <b>{fmtNum(section5.Cm, 4)} мг/м³</b>
+              </>
+            }
           />
+
+          <GostEquationBlock
+            eqNo="5.4"
+            title={`Приземная концентрация в заданной точке (X = ${input.pointX} м, Y = ${input.pointY} м) с учетом фона`}
+            source="Хрусталев Б.М., с. 503–505; ОНД-86"
+            symbolicEquation={
+              <>
+                <i>C</i>
+                <sub>x</sub> = <i>S</i>
+                <sub>1</sub> · <i>C</i>
+                <sub>м</sub> ; &nbsp; <i>t</i>
+                <sub>y</sub> ={' '}
+                <Frac
+                  num={
+                    <>
+                      <i>u</i>
+                      <sub>м</sub> · <i>Y</i>
+                      <sup>2</sup>
+                    </>
+                  }
+                  den={
+                    <>
+                      <i>X</i>
+                      <sup>2</sup>
+                    </>
+                  }
+                />{' '}
+                ; &nbsp; <i>S</i>
+                <sub>2</sub> ={' '}
+                <Frac
+                  num={1}
+                  den={
+                    <>
+                      (1 + 5<i>t</i>
+                      <sub>y</sub> + 12,8<i>t</i>
+                      <sub>y</sub>
+                      <sup>2</sup> + 17<i>t</i>
+                      <sub>y</sub>
+                      <sup>3</sup> + 45,1<i>t</i>
+                      <sub>y</sub>
+                      <sup>4</sup>)<sup>2</sup>
+                    </>
+                  }
+                />{' '}
+                ; &nbsp; <i>C</i>
+                <sub>y</sub> = <i>S</i>
+                <sub>2</sub> · <i>C</i>
+                <sub>x</sub> ; &nbsp; <i>C</i>
+                <sub>действ</sub> = <i>C</i>
+                <sub>y</sub> + <i>C</i>
+                <sub>ф</sub>
+              </>
+            }
+            legend={[
+              `где X / X_м = ${fmtNum(input.pointX, 0)} / ${fmtNum(section5.Xm, 2)} = ${fmtNum(section5.xRatio, 3)} — относительное расстояние вдоль оси факела;`,
+              `S_1 = ${fmtNum(section5.S1, 4)} — безразмерный осевой коэффициент (с. 503);`,
+              `t_y = ${fmtNum(section5.ty, 4)} — вспомогательный поперечный параметр; S_2 = ${fmtNum(section5.S2, 4)} — поперечный коэффициент (с. 504);`,
+              `C_ф = ${fmtNum(section5.cFonDominant, 4)} мг/м³ — фоновая концентрация доминирующего вещества.`,
+            ]}
+            substitutionEquation={
+              <>
+                <i>C</i>
+                <sub>x</sub> = {fmtNum(section5.S1, 4)} · {fmtNum(section5.Cm, 4)} ={' '}
+                <b>{fmtNum(section5.Cx, 4)} мг/м³</b> ; &nbsp; <i>C</i>
+                <sub>y</sub> = {fmtNum(section5.S2, 4)} · {fmtNum(section5.Cx, 4)} ={' '}
+                <b>{fmtNum(section5.Cy, 4)} мг/м³</b> ; &nbsp; <i>C</i>
+                <sub>действ</sub> = {fmtNum(section5.Cy, 4)} + {fmtNum(section5.cFonDominant, 4)} ={' '}
+                <b>{fmtNum(section5.cEffectivePoint, 4)} мг/м³</b> ≤ ПДК<sub>мр</sub> ({fmtNum(section5.pdkDominant, 3)}{' '}
+                мг/м³)
+              </>
+            }
+          />
+
+          {/* Чертеж 5.2 — Схема рассеивания факела и график C_x(X) */}
+          <Drawing5_2_PlumeAxial result={result} />
+
+          {/* Чертеж 5.3 — Поперечный профиль C_y(Y) и ситуационный план точки (X; Y) */}
+          <Drawing5_3_PlumeTransverse result={result} />
         </section>
 
         {/* Раздел 6 */}
@@ -592,17 +1352,48 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({ result, onRequestE
             6. Расчет экономического ущерба от загрязнения атмосферного воздуха
           </h2>
 
-          <FormulaBlock
+          <GostEquationBlock
             eqNo="6.1"
-            title="Расчет приведенной массы выбросов, ущерба, экологического налога и штрафов [Хрусталев Б.М., с. 483–486; Методика БНТУ]"
-            formula="M''_i = M'_i · A_i ;  У_i = γ · δ · f_i · M''_i ;  У_н,i = M'_i · n_i ;  У_ш,i = max(0; M'_i − НДВ'_i) · 15 · n_i ;  У_пред = ∑У_в,полн − ∑У_ф,полн"
+            title="Приведенная масса годового выброса, экономический ущерб, экологический налог и штрафы"
+            source="Хрусталев Б.М., с. 483–486, формулы (6.26)–(6.34); Методика БНТУ"
+            symbolicEquation={
+              <>
+                <i>M&apos;&apos;</i>
+                <sub>i</sub> = <i>M&apos;</i>
+                <sub>i</sub> · <i>A</i>
+                <sub>i</sub> ; &nbsp; <i>У</i>
+                <sub>i</sub> = <i>γ</i> · <i>δ</i> · <i>f</i>
+                <sub>i</sub> · <i>M&apos;&apos;</i>
+                <sub>i</sub> ; &nbsp; <i>У</i>
+                <sub>н,i</sub> = <i>M&apos;</i>
+                <sub>i</sub> · <i>n</i>
+                <sub>i</sub> ; &nbsp; <i>У</i>
+                <sub>ш,i</sub> = max(0 ; <i>M&apos;</i>
+                <sub>i</sub> − НДВ&apos;<sub>i</sub>) · {input.fineMultiplier} · <i>n</i>
+                <sub>i</sub> ; &nbsp; <i>У</i>
+                <sub>пред</sub> = <SumSign /> <i>У</i>
+                <sub>в,полн</sub> − <SumSign /> <i>У</i>
+                <sub>ф,полн</sub>
+              </>
+            }
             legend={[
               `где γ = ${fmtNum(input.econGamma, 2)} у.е./усл.т — константа пересчета баллов в денежные единицы;`,
               `δ = ${fmtNum(input.econDelta, 2)} — показатель относительной опасности загрязнения воздуха над территорией города;`,
               `f_тв = ${fmtNum(input.econFAsh, 2)}, f_газы = ${fmtNum(input.econFGas, 2)} — поправки на характер рассеивания твердых частиц и газов;`,
               `A_i — показатель относительной агрессивности вещества, усл.т/т; n_i — ставка экологического налога, у.е./т.`,
             ]}
-            substitution={`Без очистки (η_з = 0): ∑У_в,полн = ${fmtNum(section6.totalPossibleDamageFull, 2)} у.е./год;  С очисткой (η_з = ${fmtNum(input.etaZ, 2)}): ∑У_ф,полн = ${fmtNum(section6.totalActualDamageFull, 2)} у.е./год;  Предотвращенный ущерб У_пред = ${fmtNum(section6.totalPossibleDamageFull, 2)} − ${fmtNum(section6.totalActualDamageFull, 2)} = ${fmtNum(section6.preventedDamageTotal, 2)} у.е./год.`}
+            substitutionEquation={
+              <>
+                Без очистки (<i>η</i>
+                <sub>з</sub> = 0): <SumSign /> <i>У</i>
+                <sub>в,полн</sub> = <b>{fmtNum(section6.totalPossibleDamageFull, 2)} у.е./год</b> ; &nbsp; С очисткой (
+                <i>η</i>
+                <sub>з</sub> = {fmtNum(input.etaZ, 2)}): <SumSign /> <i>У</i>
+                <sub>ф,полн</sub> = <b>{fmtNum(section6.totalActualDamageFull, 2)} у.е./год</b> ; &nbsp; <i>У</i>
+                <sub>пред</sub> = {fmtNum(section6.totalPossibleDamageFull, 2)} −{' '}
+                {fmtNum(section6.totalActualDamageFull, 2)} = <b>{fmtNum(section6.preventedDamageTotal, 2)} у.е./год</b>
+              </>
+            }
           />
 
           <div className="overflow-x-auto">
@@ -610,13 +1401,27 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({ result, onRequestE
               <thead>
                 <tr className="bg-slate-50">
                   <th className="border border-slate-300 px-2 py-2 text-left">Вещество</th>
-                  <th className="border border-slate-300 px-2 py-2 text-right">M'<sub>в</sub> (η=0)</th>
-                  <th className="border border-slate-300 px-2 py-2 text-right">∑У<sub>в,полн</sub>, у.е.</th>
-                  <th className="border border-slate-300 px-2 py-2 text-right">M'<sub>ф</sub> (η={fmtNum(input.etaZ, 2)})</th>
-                  <th className="border border-slate-300 px-2 py-2 text-right">Ущерб У<sub>ф</sub>, у.е.</th>
-                  <th className="border border-slate-300 px-2 py-2 text-right">Налог У<sub>н,ф</sub>, у.е.</th>
-                  <th className="border border-slate-300 px-2 py-2 text-right">Штраф У<sub>ш,ф</sub>, у.е.</th>
-                  <th className="border border-slate-300 px-2 py-2 text-right">∑У<sub>ф,полн</sub>, у.е.</th>
+                  <th className="border border-slate-300 px-2 py-2 text-right">
+                    M&apos;<sub>в</sub> (η=0)
+                  </th>
+                  <th className="border border-slate-300 px-2 py-2 text-right">
+                    ∑У<sub>в,полн</sub>, у.е.
+                  </th>
+                  <th className="border border-slate-300 px-2 py-2 text-right">
+                    M&apos;<sub>ф</sub> (η={fmtNum(input.etaZ, 2)})
+                  </th>
+                  <th className="border border-slate-300 px-2 py-2 text-right">
+                    Ущерб У<sub>ф</sub>, у.е.
+                  </th>
+                  <th className="border border-slate-300 px-2 py-2 text-right">
+                    Налог У<sub>н,ф</sub>, у.е.
+                  </th>
+                  <th className="border border-slate-300 px-2 py-2 text-right">
+                    Штраф У<sub>ш,ф</sub>, у.е.
+                  </th>
+                  <th className="border border-slate-300 px-2 py-2 text-right">
+                    ∑У<sub>ф,полн</sub>, у.е.
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -670,6 +1475,9 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({ result, onRequestE
               </tbody>
             </table>
           </div>
+
+          {/* Чертеж 6.1 — Диаграмма сопоставления ущерба */}
+          <Drawing6_1_DamageComparison result={result} />
         </section>
 
         {/* Раздел 7 */}
@@ -678,28 +1486,96 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({ result, onRequestE
             7. Расчет экономического эффекта от природоохранных мероприятий
           </h2>
 
-          <FormulaBlock
+          <GostEquationBlock
             eqNo="7.1"
-            title="Затраты на электроэнергию, амортизацию и ремонт газоочистки [Хрусталев Б.М., с. 486–487; Методика БНТУ]"
-            formula="N_у = (L_д·P·k)/1000 ; N_г = N_у·τ ; З_э = N_г·C_эл ; З_а = 0,027·З_кап ; З_р = 0,0333·З_кап ; З_тек = З_э + З_а + З_р"
+            title="Мощность на собственные нужды и эксплуатационные затраты на газоочистку"
+            source="Хрусталев Б.М., с. 486–487; Методика БНТУ"
+            symbolicEquation={
+              <>
+                <i>N</i>
+                <sub>у</sub> ={' '}
+                <Frac
+                  num={
+                    <>
+                      <i>L</i>
+                      <sub>д</sub> · <i>P</i> · <i>k</i>
+                    </>
+                  }
+                  den={1000}
+                />{' '}
+                [кВт] ; &nbsp; <i>N</i>
+                <sub>г</sub> = <i>N</i>
+                <sub>у</sub> · <i>τ</i> ; &nbsp; <i>З</i>
+                <sub>э</sub> = <i>N</i>
+                <sub>г</sub> · <i>C</i>
+                <sub>эл</sub> ; &nbsp; <i>З</i>
+                <sub>а</sub> = 0,027 · <i>З</i>
+                <sub>кап</sub> ; &nbsp; <i>З</i>
+                <sub>р</sub> = 0,0333 · <i>З</i>
+                <sub>кап</sub> ; &nbsp; <i>З</i>
+                <sub>тек</sub> = <i>З</i>
+                <sub>э</sub> + <i>З</i>
+                <sub>а</sub> + <i>З</i>
+                <sub>р</sub>
+              </>
+            }
             legend={[
-              `где L_д = ${fmtNum(section4.LdM3s, 2)} м³/с — объемный расход дымовых газов; P = ${fmtNum(input.pressureDropPa, 0)} Па — потеря давления в аппарате очистки;`,
+              `где L_д = ${fmtNum(section4.LdM3s, 2)} м³/с — объемный расход дымовых газов; P = ${fmtNum(input.pressureDropPa, 0)} Па — гидравлическое сопротивление золоуловителя;`,
               `k = ${fmtNum(input.fanReserveK, 2)} — коэффициент запаса мощности; C_эл = ${fmtNum(input.electricityCost, 2)} у.е./(кВт·ч) — тариф на электроэнергию;`,
               `З_кап = ${fmtNum(section7.capitalCostZkap, 2)} у.е. — капитальные затраты на золоуловитель.`,
             ]}
-            substitution={`N_у = (${fmtNum(section4.LdM3s, 2)} · ${fmtNum(input.pressureDropPa, 0)} · ${fmtNum(input.fanReserveK, 2)}) / 1000 = ${fmtNum(section7.installedPowerNuKw, 3)} кВт; N_г = ${fmtNum(section7.annualEnergyNgKwh, 1)} кВт·ч/год; З_э = ${fmtNum(section7.energyCostZe, 2)} у.е.; З_а = ${fmtNum(section7.amortizationCostZa, 2)} у.е.; З_р = ${fmtNum(section7.repairCostZr, 2)} у.е.; З_тек = ${fmtNum(section7.totalCurrentCostsZtek, 2)} у.е./год.`}
+            substitutionEquation={
+              <>
+                <i>N</i>
+                <sub>у</sub> ={' '}
+                <Frac
+                  num={
+                    <>
+                      {fmtNum(section4.LdM3s, 2)} · {fmtNum(input.pressureDropPa, 0)} · {fmtNum(input.fanReserveK, 2)}
+                    </>
+                  }
+                  den={1000}
+                />{' '}
+                = <b>{fmtNum(section7.installedPowerNuKw, 3)} кВт</b> ; &nbsp; <i>N</i>
+                <sub>г</sub> = <b>{fmtNum(section7.annualEnergyNgKwh, 1)} кВт·ч/год</b> ; &nbsp; <i>З</i>
+                <sub>э</sub> = <b>{fmtNum(section7.energyCostZe, 2)} у.е.</b> ; &nbsp; <i>З</i>
+                <sub>а</sub> = <b>{fmtNum(section7.amortizationCostZa, 2)} у.е.</b> ; &nbsp; <i>З</i>
+                <sub>р</sub> = <b>{fmtNum(section7.repairCostZr, 2)} у.е.</b> ; &nbsp; <i>З</i>
+                <sub>тек</sub> = <b>{fmtNum(section7.totalCurrentCostsZtek, 2)} у.е./год</b>
+              </>
+            }
           />
 
-          <FormulaBlock
+          <GostEquationBlock
             eqNo="7.2"
-            title="Общий экономический эффект Э_о и чистая экономическая эффективность Э_х [Хрусталев Б.М., с. 487, ф. (6.35)–(6.36)]"
-            formula="Э_о = У_пред − З_тек [у.е./год] ;  Э_х = Э_о − З_кап · k_н [у.е./год]"
+            title="Общий экономический эффект Э_о и чистая экономическая эффективность Э_х"
+            source="Хрусталев Б.М., с. 487, формулы (6.35)–(6.36)"
+            symbolicEquation={
+              <>
+                <i>Э</i>
+                <sub>о</sub> = <i>У</i>
+                <sub>пред</sub> − <i>З</i>
+                <sub>тек</sub> [у.е./год] ; &nbsp;&nbsp; <i>Э</i>
+                <sub>х</sub> = <i>Э</i>
+                <sub>о</sub> − <i>З</i>
+                <sub>кап</sub> · <i>k</i>
+                <sub>н</sub> [у.е./год]
+              </>
+            }
             legend={[
-              `где У_пред = ${fmtNum(section6.preventedDamageTotal, 2)} у.е./год — предотвращенный экологический ущерб (из ф. 6.1);`,
+              `где У_пред = ${fmtNum(section6.preventedDamageTotal, 2)} у.е./год — предотвращенный экологический ущерб (из уравнения 6.1);`,
               `З_тек = ${fmtNum(section7.totalCurrentCostsZtek, 2)} у.е./год — суммарные текущие затраты на эксплуатацию газоочистки;`,
               `k_н = ${fmtNum(input.normEfficiencyKn, 2)} — нормативный коэффициент экономической эффективности капитальных вложений (с. 487).`,
             ]}
-            substitution={`Э_о = ${fmtNum(section6.preventedDamageTotal, 2)} − ${fmtNum(section7.totalCurrentCostsZtek, 2)} = ${fmtNum(section7.overallEconomicEffectEo, 2)} у.е./год ;  Э_х = ${fmtNum(section7.overallEconomicEffectEo, 2)} − ${fmtNum(section7.capitalCostZkap, 2)} · ${fmtNum(input.normEfficiencyKn, 2)} = ${fmtNum(section7.netEconomicEfficiencyEx, 2)} у.е./год.`}
+            substitutionEquation={
+              <>
+                <i>Э</i>
+                <sub>о</sub> = {fmtNum(section6.preventedDamageTotal, 2)} − {fmtNum(section7.totalCurrentCostsZtek, 2)}{' '}
+                = <b>{fmtNum(section7.overallEconomicEffectEo, 2)} у.е./год</b> ; &nbsp;&nbsp; <i>Э</i>
+                <sub>х</sub> = {fmtNum(section7.overallEconomicEffectEo, 2)} − {fmtNum(section7.capitalCostZkap, 2)} ·{' '}
+                {fmtNum(input.normEfficiencyKn, 2)} = <b>{fmtNum(section7.netEconomicEfficiencyEx, 2)} у.е./год</b>
+              </>
+            }
           />
         </section>
 
@@ -767,42 +1643,3 @@ export const ReportPreview: React.FC<ReportPreviewProps> = ({ result, onRequestE
     </div>
   );
 };
-
-interface FormulaBlockProps {
-  eqNo: string;
-  title: string;
-  formula: string;
-  legend?: string[];
-  substitution: string;
-  note?: string;
-}
-
-const FormulaBlock: React.FC<FormulaBlockProps> = ({
-  eqNo,
-  title,
-  formula,
-  legend,
-  substitution,
-  note,
-}) => (
-  <div className="bg-slate-50/80 border border-slate-200 rounded-lg px-4 py-3 space-y-2">
-    <div className="flex items-center justify-between gap-2">
-      <span className="text-xs font-semibold text-slate-900">{title}</span>
-      <span className="text-[11px] font-mono text-slate-400">({eqNo})</span>
-    </div>
-    <div className="font-mono text-xs text-sky-900 bg-white border border-slate-200/80 rounded px-3 py-1.5 font-semibold">
-      {formula}
-    </div>
-    {legend && legend.length > 0 && (
-      <div className="text-xs text-slate-600 space-y-0.5 pl-2 border-l-2 border-slate-300">
-        {legend.map((line, i) => (
-          <div key={i}>{line}</div>
-        ))}
-      </div>
-    )}
-    <div className="font-mono tabular-nums text-xs text-slate-900 bg-white/70 rounded px-2.5 py-1.5 border border-slate-200/60 leading-relaxed">
-      {substitution}
-    </div>
-    {note && <div className="text-[11px] text-slate-500 pt-0.5">{note}</div>}
-  </div>
-);

@@ -42,10 +42,17 @@ export const SidebarInputs: React.FC<SidebarInputsProps> = ({
   const [openSections, setOpenSections] = useState<Record<SectionKey, boolean>>({
     fuel: true,
     source: true,
-    climate: false,
+    climate: true,
     econ: false,
     title: false,
   });
+
+  const COUNTRIES: Array<'Россия' | 'Беларусь' | 'Украина' | 'Молдова'> = [
+    'Россия',
+    'Беларусь',
+    'Украина',
+    'Молдова',
+  ];
 
   const toggleSection = (key: SectionKey) => {
     setOpenSections((prev) => ({ ...prev, [key]: !prev[key] }));
@@ -152,7 +159,7 @@ export const SidebarInputs: React.FC<SidebarInputsProps> = ({
             className="inline-flex items-center gap-1 text-[11px] font-medium text-sky-700 hover:text-sky-800 hover:underline"
           >
             <BookOpen className="w-3.5 h-3.5" />
-            Справочники
+            Справочники ({CITY_CLIMATE_PRESETS.length} городов)
           </button>
         </div>
         <button
@@ -514,20 +521,30 @@ export const SidebarInputs: React.FC<SidebarInputsProps> = ({
             <div className="px-4 pb-4 space-y-3 text-xs">
               <div>
                 <label className="block text-[11px] font-medium text-slate-600 mb-1">
-                  Город строительства
+                  Город из базы (Россия, Беларусь, Украина, Молдова)
                 </label>
                 <select
                   value={input.cityPresetId}
                   onChange={(e) => handleCitySelect(e.target.value)}
                   className="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-md text-xs text-slate-900 focus:outline-none focus:border-sky-600"
                 >
-                  {CITY_CLIMATE_PRESETS.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.city} (A={c.A}, t_в={c.tAir}°C)
-                    </option>
+                  {COUNTRIES.map((country) => (
+                    <optgroup key={country} label={country}>
+                      {CITY_CLIMATE_PRESETS.filter((c) => c.country === country).map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.city} ({c.country}) — A={c.A}, t_в={c.tAir}°C
+                        </option>
+                      ))}
+                    </optgroup>
                   ))}
                 </select>
               </div>
+
+              <TextField
+                label="Название города в отчете (можно изменить вручную)"
+                value={input.cityName}
+                onChange={(v) => setStr('cityName', v)}
+              />
 
               <div className="grid grid-cols-2 gap-2">
                 <NumField
@@ -588,7 +605,7 @@ export const SidebarInputs: React.FC<SidebarInputsProps> = ({
           )}
         </div>
 
-        {/* Секция 4: Экономические параметры (Разделы 6–7) */}
+        {/* Секция 4: Экономические параметры и ПДК (Разделы 4–7) */}
         <div>
           <button
             type="button"
@@ -597,7 +614,7 @@ export const SidebarInputs: React.FC<SidebarInputsProps> = ({
           >
             <span className="flex items-center gap-2 text-xs font-semibold text-slate-800">
               <Coins className="w-4 h-4 text-emerald-700" />
-              Экономические нормативы (Разд. 6–7)
+              ПДК, налоги и экономика (Прил. 6.3, Разд. 6–7)
             </span>
             {openSections.econ ? (
               <ChevronDown className="w-4 h-4 text-slate-400" />
@@ -652,6 +669,24 @@ export const SidebarInputs: React.FC<SidebarInputsProps> = ({
                   onChange={(v) => setNum('pressureDropPa', v)}
                 />
                 <NumField
+                  label="Запас мощности k"
+                  value={input.fanReserveK}
+                  step={0.05}
+                  onChange={(v) => setNum('fanReserveK', v)}
+                />
+                <NumField
+                  label="Норма аморт. a_ам"
+                  value={input.amortizationRate}
+                  step={0.001}
+                  onChange={(v) => setNum('amortizationRate', v)}
+                />
+                <NumField
+                  label="Норма ремонта a_рем"
+                  value={input.repairRate}
+                  step={0.001}
+                  onChange={(v) => setNum('repairRate', v)}
+                />
+                <NumField
                   label="Кратность штрафа"
                   value={input.fineMultiplier}
                   step={1}
@@ -663,22 +698,80 @@ export const SidebarInputs: React.FC<SidebarInputsProps> = ({
                   step={0.01}
                   onChange={(v) => setNum('normEfficiencyKn', v)}
                 />
-                <NumField
-                  label="ПДК_сс золы, мг/м³"
-                  value={input.pollutantNorms.ash.pdkSs}
-                  step={0.01}
-                  onChange={(v) => {
-                    const parsed = parseFloat(v.replace(',', '.'));
-                    if (Number.isNaN(parsed) || parsed <= 0) return;
+              </div>
+
+              {/* Редактируемая таблица ПДК, классов опасности, агрессивности и налогов по всем 4 веществам */}
+              <div className="pt-2 border-t border-slate-200 space-y-2">
+                <div className="text-[11px] font-semibold text-slate-800">
+                  Нормативы веществ (Прил. 6.3–6.4: ПДК, класс, α_i, A_i, n_i)
+                </div>
+                {(['ash', 'so2', 'co', 'no2'] as const).map((pKey) => {
+                  const norm = input.pollutantNorms[pKey];
+                  const updateNorm = (field: keyof typeof norm, raw: string) => {
+                    const parsed = parseFloat(raw.replace(',', '.'));
+                    if (Number.isNaN(parsed) || parsed < 0) return;
                     onChange((prev) => ({
                       ...prev,
                       pollutantNorms: {
                         ...prev.pollutantNorms,
-                        ash: { ...prev.pollutantNorms.ash, pdkSs: parsed },
+                        [pKey]: {
+                          ...prev.pollutantNorms[pKey],
+                          [field]: parsed,
+                        },
                       },
                     }));
-                  }}
-                />
+                  };
+                  return (
+                    <div
+                      key={pKey}
+                      className="p-2 rounded-md bg-slate-50 border border-slate-200 space-y-1.5"
+                    >
+                      <div className="text-[11px] font-semibold text-slate-900">
+                        {norm.shortName} ({norm.name})
+                      </div>
+                      <div className="grid grid-cols-3 gap-1.5">
+                        <NumField
+                          label="ПДК_мр"
+                          value={norm.pdkMr}
+                          step={0.01}
+                          onChange={(v) => updateNorm('pdkMr', v)}
+                        />
+                        <NumField
+                          label="ПДК_сс"
+                          value={norm.pdkSs}
+                          step={0.01}
+                          onChange={(v) => updateNorm('pdkSs', v)}
+                        />
+                        <NumField
+                          label="α_i (КОП)"
+                          value={norm.alphaKop}
+                          step={0.1}
+                          onChange={(v) => updateNorm('alphaKop', v)}
+                        />
+                        <NumField
+                          label="Агресс. A_i"
+                          value={norm.aggressivenessAi}
+                          step={0.5}
+                          onChange={(v) => updateNorm('aggressivenessAi', v)}
+                        />
+                        <NumField
+                          label="Налог n_i"
+                          value={norm.taxRateNi}
+                          step={0.1}
+                          onChange={(v) => updateNorm('taxRateNi', v)}
+                        />
+                        <NumField
+                          label="Класс оп."
+                          value={norm.hazardClass}
+                          step={1}
+                          min={1}
+                          max={4}
+                          onChange={(v) => updateNorm('hazardClass', v)}
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             </div>
           )}
@@ -730,6 +823,21 @@ export const SidebarInputs: React.FC<SidebarInputsProps> = ({
                 label="Обозначение документа (штамп)"
                 value={input.variantCode}
                 onChange={(v) => setStr('variantCode', v)}
+              />
+              <TextField
+                label="ВУЗ"
+                value={input.universityName}
+                onChange={(v) => setStr('universityName', v)}
+              />
+              <TextField
+                label="Факультет"
+                value={input.facultyName}
+                onChange={(v) => setStr('facultyName', v)}
+              />
+              <TextField
+                label="Кафедра"
+                value={input.departmentName}
+                onChange={(v) => setStr('departmentName', v)}
               />
             </div>
           )}

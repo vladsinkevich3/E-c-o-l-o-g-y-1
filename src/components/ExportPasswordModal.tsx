@@ -78,8 +78,8 @@ export const ExportPasswordModal: React.FC<ExportPasswordModalProps> = ({
             )}
             <h2 id="export-modal-title" className="text-sm font-semibold text-slate-900">
               {isExcel
-                ? 'Экспорт расчетной книги Excel (.xls)'
-                : 'Экспорт пояснительной записки Word (.doc)'}
+                ? 'Экспорт расчетной книги Excel (.xlsx)'
+                : 'Экспорт пояснительной записки Word (.docx)'}
             </h2>
           </div>
           <button
@@ -99,8 +99,8 @@ export const ExportPasswordModal: React.FC<ExportPasswordModalProps> = ({
               Для формирования и скачивания файла{' '}
               <span className="font-medium text-slate-900">
                 {isExcel
-                  ? 'многолистовой книги Excel (Разделы 1–7)'
-                  : 'пояснительной записки Word по ГОСТ 7.32-2017'}
+                  ? 'многолистовой книги Excel (.xlsx, Разделы 1–7 с формулами)'
+                  : 'пояснительной записки Word (.docx по ГОСТ 7.32-2017 с уравнениями и чертежами)'}
               </span>{' '}
               введите пароль доступа.
             </p>
