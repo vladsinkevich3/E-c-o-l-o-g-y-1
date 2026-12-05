@@ -12,30 +12,41 @@ export async function renderSvgToPngBuffer(
 ): Promise<Uint8Array> {
   return new Promise((resolve) => {
     try {
+      if (typeof window === 'undefined' || typeof document === 'undefined') {
+        resolve(new Uint8Array(0));
+        return;
+      }
+
       const img = new Image();
-      // Оборачиваем в data URL
       const svgClean = svgXml.replace(/\r?\n/g, ' ').trim();
-      const svgBase64 = btoa(unescape(encodeURIComponent(svgClean)));
-      const dataUrl = `data:image/svg+xml;base64,${svgBase64}`;
+      const blob = new Blob([svgClean], { type: 'image/svg+xml;charset=utf-8' });
+      const dataUrl = URL.createObjectURL(blob);
+
+      const timeout = setTimeout(() => {
+        URL.revokeObjectURL(dataUrl);
+        resolve(new Uint8Array(0));
+      }, 3500);
 
       img.onload = () => {
+        clearTimeout(timeout);
         try {
           const canvas = document.createElement('canvas');
-          // Масштаб 2x для высокой четкости при печати (300 DPI эквивалент)
           const scale = 2;
           canvas.width = width * scale;
           canvas.height = height * scale;
           const ctx = canvas.getContext('2d');
           if (!ctx) {
+            URL.revokeObjectURL(dataUrl);
             resolve(new Uint8Array(0));
             return;
           }
           ctx.fillStyle = '#ffffff';
           ctx.fillRect(0, 0, canvas.width, canvas.height);
           ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          URL.revokeObjectURL(dataUrl);
 
-          canvas.toBlob((blob) => {
-            if (!blob) {
+          canvas.toBlob((pngBlob) => {
+            if (!pngBlob) {
               resolve(new Uint8Array(0));
               return;
             }
@@ -45,16 +56,19 @@ export async function renderSvgToPngBuffer(
               resolve(new Uint8Array(buffer));
             };
             reader.onerror = () => resolve(new Uint8Array(0));
-            reader.readAsArrayBuffer(blob);
+            reader.readAsArrayBuffer(pngBlob);
           }, 'image/png');
         } catch (err) {
           console.error('Canvas rasterization error', err);
+          URL.revokeObjectURL(dataUrl);
           resolve(new Uint8Array(0));
         }
       };
 
       img.onerror = (err) => {
+        clearTimeout(timeout);
         console.error('Image load error for SVG', err);
+        URL.revokeObjectURL(dataUrl);
         resolve(new Uint8Array(0));
       };
 

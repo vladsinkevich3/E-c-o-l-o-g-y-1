@@ -2,14 +2,16 @@ import JSZip from 'jszip';
 import { CourseworkCalculationResult, fmtNum } from './calculations';
 import {
   createOmmlEquationTable,
-  mDelim,
-  mFrac,
-  mRad,
-  mSub,
-  mSubSup,
-  mSum,
-  mSup,
-  mText,
+  mdelim,
+  mfrac,
+  mn,
+  mo,
+  mrad,
+  msub,
+  msubsup,
+  msup,
+  mt,
+  mv,
 } from './docxOmml';
 import {
   getDamageComparisonSvgString,
@@ -31,7 +33,10 @@ function escapeXml(str: string | number): string {
     .replace(/'/g, '&apos;');
 }
 
-function p(text: string, options: { align?: string; bold?: boolean; indent?: boolean; before?: number; after?: number } = {}): string {
+function p(
+  text: string,
+  options: { align?: string; bold?: boolean; indent?: boolean; before?: number; after?: number } = {}
+): string {
   const { align = 'both', bold = false, indent = true, before = 0, after = 120 } = options;
   const indXml = indent ? '<w:ind w:firstLine="709"/>' : '';
   const boldXml = bold ? '<w:b/>' : '';
@@ -40,9 +45,9 @@ function p(text: string, options: { align?: string; bold?: boolean; indent?: boo
   return `
   <w:p>
     <w:pPr>
-      ${alignXml}
-      ${indXml}
       <w:spacing w:line="360" w:lineRule="auto" w:before="${before}" w:after="${after}"/>
+      ${indXml}
+      ${alignXml}
     </w:pPr>
     <w:r>
       <w:rPr>
@@ -63,8 +68,8 @@ function heading(text: string, level: 1 | 2 = 1): string {
   <w:p>
     <w:pPr>
       <w:pStyle w:val="Heading${level}"/>
-      <w:ind w:firstLine="709"/>
       <w:spacing w:line="360" w:lineRule="auto" w:before="${before}" w:after="160"/>
+      <w:ind w:firstLine="709"/>
     </w:pPr>
     <w:r>
       <w:rPr>
@@ -83,8 +88,8 @@ function createDrawingParagraph(relId: string, name: string, cxEmu = 5760000, cy
   return `
   <w:p>
     <w:pPr>
-      <w:jc w:val="center"/>
       <w:spacing w:before="120" w:after="60"/>
+      <w:jc w:val="center"/>
     </w:pPr>
     <w:r>
       <w:drawing>
@@ -99,8 +104,10 @@ function createDrawingParagraph(relId: string, name: string, cxEmu = 5760000, cy
             <a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">
               <pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture">
                 <pic:nvPicPr>
-                  <pic:cNvPr id="${docId}" name="${escapeXml(name)}"/>
-                  <pic:cNvPicPr/>
+                  <pic:cNvPr id="0" name="${escapeXml(name)}"/>
+                  <pic:cNvPicPr>
+                    <a:picLocks noChangeAspect="1" noChangeArrowheads="1"/>
+                  </pic:cNvPicPr>
                 </pic:nvPicPr>
                 <pic:blipFill>
                   <a:blip r:embed="${relId}"/>
@@ -124,8 +131,8 @@ function createCaptionParagraph(text: string): string {
   return `
   <w:p>
     <w:pPr>
-      <w:jc w:val="center"/>
       <w:spacing w:before="40" w:after="160"/>
+      <w:jc w:val="center"/>
     </w:pPr>
     <w:r>
       <w:rPr>
@@ -145,8 +152,8 @@ function legendP(items: string[]): string {
       (it) => `
     <w:p>
       <w:pPr>
-        <w:ind w:left="709" w:firstLine="0"/>
         <w:spacing w:line="300" w:lineRule="auto" w:before="0" w:after="40"/>
+        <w:ind w:left="709" w:firstLine="0"/>
       </w:pPr>
       <w:r>
         <w:rPr>
@@ -162,7 +169,8 @@ function legendP(items: string[]): string {
 }
 
 /**
- * Создание ГОСТ таблицы
+ * Создание ГОСТ таблицы с фиксированной шириной 9350 dxa
+ * и обязательным блоком w:tblGrid (по стандарту ECMA-376)
  */
 function createDocxTable(headers: string[], rows: (string | number)[][], colWidthsDxa: number[]): string {
   const totalW = colWidthsDxa.reduce((a, b) => a + b, 0);
@@ -178,8 +186,8 @@ function createDocxTable(headers: string[], rows: (string | number)[][], colWidt
       </w:tcPr>
       <w:p>
         <w:pPr>
-          <w:jc w:val="center"/>
           <w:spacing w:line="260" w:lineRule="auto" w:before="60" w:after="60"/>
+          <w:jc w:val="center"/>
         </w:pPr>
         <w:r>
           <w:rPr>
@@ -207,8 +215,8 @@ function createDocxTable(headers: string[], rows: (string | number)[][], colWidt
           </w:tcPr>
           <w:p>
             <w:pPr>
-              <w:jc w:val="${colIdx === 0 ? 'left' : typeof val === 'number' || /^[0-9,.-]+$/.test(String(val)) ? 'right' : 'center'}"/>
               <w:spacing w:line="260" w:lineRule="auto" w:before="40" w:after="40"/>
+              <w:jc w:val="${colIdx === 0 ? 'left' : typeof val === 'number' || /^[0-9,.-]+$/.test(String(val)) ? 'right' : 'center'}"/>
             </w:pPr>
             <w:r>
               <w:rPr>
@@ -241,6 +249,9 @@ function createDocxTable(headers: string[], rows: (string | number)[][], colWidt
         <w:insideV w:val="single" w:sz="4" w:space="0" w:color="CBD5E1"/>
       </w:tblBorders>
     </w:tblPr>
+    <w:tblGrid>
+      ${colWidthsDxa.map((w) => `<w:gridCol w:w="${w}"/>`).join('')}
+    </w:tblGrid>
     <w:tr>${headerCells}</w:tr>
     ${rowCells}
   </w:tbl>
@@ -272,7 +283,6 @@ export async function generateWordDocx(res: CourseworkCalculationResult): Promis
     renderSvgToPngBuffer(getDamageComparisonSvgString(res), 660, 220),
   ]);
 
-  // 2. Инициализируем zip-архив .docx
   const zip = new JSZip();
 
   // [Content_Types].xml
@@ -317,14 +327,24 @@ export async function generateWordDocx(res: CourseworkCalculationResult): Promis
 </Relationships>`
   );
 
-  // Добавляем PNG изображения в папку word/media/
-  zip.file('word/media/image1.png', img1Buf);
-  zip.file('word/media/image2.png', img2Buf);
-  zip.file('word/media/image3.png', img3Buf);
-  zip.file('word/media/image4.png', img4Buf);
-  zip.file('word/media/image5.png', img5Buf);
-  zip.file('word/media/image6.png', img6Buf);
-  zip.file('word/media/image7.png', img7Buf);
+  // Валидный 1x1 PNG буфер для защиты от пустых или сбойных изображений
+  const FALLBACK_1X1_PNG = new Uint8Array([
+    137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82, 0, 0, 0, 1,
+    0, 0, 0, 1, 8, 4, 0, 0, 0, 181, 28, 12, 2, 0, 0, 0, 11, 73, 68, 65, 84,
+    120, 218, 99, 100, 96, 0, 0, 0, 6, 0, 2, 48, 129, 208, 47, 0, 0, 0, 0, 73,
+    69, 78, 68, 174, 66, 96, 130,
+  ]);
+  const safeImg = (buf: Uint8Array): Uint8Array =>
+    buf && buf.length >= 68 ? buf : FALLBACK_1X1_PNG;
+
+  // Добавляем PNG изображения
+  zip.file('word/media/image1.png', safeImg(img1Buf));
+  zip.file('word/media/image2.png', safeImg(img2Buf));
+  zip.file('word/media/image3.png', safeImg(img3Buf));
+  zip.file('word/media/image4.png', safeImg(img4Buf));
+  zip.file('word/media/image5.png', safeImg(img5Buf));
+  zip.file('word/media/image6.png', safeImg(img6Buf));
+  zip.file('word/media/image7.png', safeImg(img7Buf));
 
   // word/styles.xml
   zip.file(
@@ -418,7 +438,6 @@ export async function generateWordDocx(res: CourseworkCalculationResult): Promis
 </w:fontTable>`
   );
 
-  // 3. Формируем тело документа word/document.xml
   const ashP = section4.pollutants.find((x) => x.id === 'ash')!;
   const so2P = section4.pollutants.find((x) => x.id === 'so2')!;
   const coP = section4.pollutants.find((x) => x.id === 'co')!;
@@ -445,24 +464,28 @@ export async function generateWordDocx(res: CourseworkCalculationResult): Promis
 
   <w:tbl>
     <w:tblPr>
-      <w:tblW w:w="9600" w:type="dxa"/>
+      <w:tblW w:w="9350" w:type="dxa"/>
       <w:jc w:val="center"/>
       <w:tblBorders>
         <w:top w:val="none"/><w:left w:val="none"/><w:bottom w:val="none"/><w:right w:val="none"/>
         <w:insideH w:val="none"/><w:insideV w:val="none"/>
       </w:tblBorders>
     </w:tblPr>
+    <w:tblGrid>
+      <w:gridCol w:w="5200"/>
+      <w:gridCol w:w="4150"/>
+    </w:tblGrid>
     <w:tr>
       <w:tc>
-        <w:tcPr><w:tcW w:w="5400" w:type="dxa"/></w:tcPr>
-        <w:p><w:pPr><w:jc w:val="left"/></w:pPr></w:p>
+        <w:tcPr><w:tcW w:w="5200" w:type="dxa"/></w:tcPr>
+        <w:p><w:pPr><w:spacing w:line="300"/><w:jc w:val="left"/></w:pPr></w:p>
       </w:tc>
       <w:tc>
-        <w:tcPr><w:tcW w:w="4200" w:type="dxa"/></w:tcPr>
-        <w:p><w:pPr><w:jc w:val="left"/><w:spacing w:line="300" w:after="40"/></w:pPr><w:r><w:t>Выполнил студент гр. ${escapeXml(input.studentGroup)}</w:t></w:r></w:p>
-        <w:p><w:pPr><w:jc w:val="left"/><w:spacing w:line="300" w:after="40"/></w:pPr><w:r><w:rPr><w:b/></w:rPr><w:t>${escapeXml(input.studentName)}</w:t></w:r></w:p>
-        <w:p><w:pPr><w:jc w:val="left"/><w:spacing w:line="300" w:after="40"/></w:pPr><w:r><w:t>Руководитель:</w:t></w:r></w:p>
-        <w:p><w:pPr><w:jc w:val="left"/><w:spacing w:line="300" w:after="40"/></w:pPr><w:r><w:rPr><w:b/></w:rPr><w:t>${escapeXml(input.teacherName)}</w:t></w:r></w:p>
+        <w:tcPr><w:tcW w:w="4150" w:type="dxa"/></w:tcPr>
+        <w:p><w:pPr><w:spacing w:line="300" w:after="40"/><w:jc w:val="left"/></w:pPr><w:r><w:t>Выполнил студент гр. ${escapeXml(input.studentGroup)}</w:t></w:r></w:p>
+        <w:p><w:pPr><w:spacing w:line="300" w:after="40"/><w:jc w:val="left"/></w:pPr><w:r><w:rPr><w:b/></w:rPr><w:t>${escapeXml(input.studentName)}</w:t></w:r></w:p>
+        <w:p><w:pPr><w:spacing w:line="300" w:after="40"/><w:jc w:val="left"/></w:pPr><w:r><w:t>Руководитель:</w:t></w:r></w:p>
+        <w:p><w:pPr><w:spacing w:line="300" w:after="40"/><w:jc w:val="left"/></w:pPr><w:r><w:rPr><w:b/></w:rPr><w:t>${escapeXml(input.teacherName)}</w:t></w:r></w:p>
       </w:tc>
     </w:tr>
   </w:tbl>
@@ -516,7 +539,7 @@ export async function generateWordDocx(res: CourseworkCalculationResult): Promis
       ['Температура дымовых газов', 't_д', '°C', fmtNum(input.tGas, 0), 'По заданию'],
       ['Координаты расчетной точки', 'X ; Y', 'м', `${fmtNum(input.pointX, 0)} ; ${fmtNum(input.pointY, 0)}`, 'По заданию'],
     ],
-    [3200, 1400, 1200, 1800, 2000]
+    [3150, 1400, 1200, 1700, 1900]
   )}
 
   <!-- РАЗДЕЛ 2 -->
@@ -533,9 +556,9 @@ export async function generateWordDocx(res: CourseworkCalculationResult): Promis
 
   ${p('Секундный расход натурального топлива B_с (г/с) и часовой расход B_ч (кг/ч) определяются по уравнениям (Хрусталев Б.М., с. 474):')}
   ${createOmmlEquationTable(
-    `${mSub('B', 'с')} = ${mFrac(`${mSub('B', 'т')} · 10${mSup('', '6')}`, `${mText('τ')} · 3600`)}`,
+    msub('B', 'с') + mo(' = ') + mfrac(msub('B', 'т') + mo(' · ') + msup('10', '6'), mv('τ') + mo(' · ') + mn(3600)) + mt(' [г/с] ;  ') + msub('B', 'ч') + mo(' = ') + mfrac(msub('B', 'т') + mo(' · ') + msup('10', '3'), mv('τ')) + mt(' [кг/ч]'),
     '3.1',
-    `${mSub('B', 'с')} = ${mFrac(`${fmtNum(input.BtYearTons, 0)} · 10${mSup('', '6')}`, `${fmtNum(input.tauHours, 0)} · 3600`)} = ${mText(`${fmtNum(section3.BsGs, 2)} г/с (${fmtNum(section3.BsKgs, 5)} кг/с); B_ч = ${fmtNum(section3.BhKgh, 2)} кг/ч`, false)}`
+    msub('B', 'с') + mo(' = ') + mfrac(mn(input.BtYearTons) + mo(' · ') + msup('10', '6'), mn(input.tauHours) + mo(' · ') + mn(3600)) + mo(' = ') + mn(fmtNum(section3.BsGs, 2)) + mt(' г/с (') + mn(fmtNum(section3.BsKgs, 5)) + mt(' кг/с) ;  ') + msub('B', 'ч') + mo(' = ') + mn(fmtNum(section3.BhKgh, 2)) + mt(' кг/ч')
   )}
   ${legendP([
     `где B_т = ${fmtNum(input.BtYearTons, 0)} т/год — годовой расход топлива котельной;`,
@@ -546,9 +569,9 @@ export async function generateWordDocx(res: CourseworkCalculationResult): Promis
   ${heading('3.1 Массовый и валовой выброс твердых частиц (летучей золы)', 2)}
   ${p('Массовый выброс золы M_тв (г/с) с учетом степени очистки золоуловителя η_з и валовой выброс M\'_тв (т/год) рассчитываются по формулам (6.12) и (6.13) Хрусталева Б.М.:')}
   ${createOmmlEquationTable(
-    `${mSub('M', 'тв')} = ${mSub('B', 'с')} · ${mSup('A', 'p')} · f · ${mDelim(`1 − ${mSub('η', 'з')}`)}`,
+    msub('M', 'тв') + mo(' = ') + msub('B', 'с') + mo(' · ') + msup('A', 'p') + mo(' · ') + mv('f') + mo(' · ') + mdelim(mn(1) + mo(' − ') + msub('η', 'з')) + mt(' [г/с] ;  ') + msub("M'", 'тв') + mo(' = ') + msub('M', 'тв') + mo(' · ') + mv('τ') + mo(' · ') + mn(3600) + mo(' · ') + msup('10', '−6') + mt(' [т/год]'),
     '3.2',
-    `${mSub('M', 'тв')} = ${fmtNum(section3.BsGs, 2)} · ${fmtNum(input.Ap, 1)} · ${fmtNum(input.fAsh, 4)} · ${mDelim(`1 − ${fmtNum(input.etaZ, 2)}`)} = ${mText(`${fmtNum(section3.mAshGs, 2)} г/с; M'_тв = ${fmtNum(section3.mAshTonsYear, 2)} т/год`, false)}`
+    msub('M', 'тв') + mo(' = ') + mn(fmtNum(section3.BsGs, 2)) + mo(' · ') + mn(fmtNum(input.Ap, 1)) + mo(' · ') + mn(fmtNum(input.fAsh, 4)) + mo(' · ') + mdelim(mn(1) + mo(' − ') + mn(fmtNum(input.etaZ, 2))) + mo(' = ') + mn(fmtNum(section3.mAshGs, 2)) + mt(' г/с ;  ') + msub("M'", 'тв') + mo(' = ') + mn(fmtNum(section3.mAshTonsYear, 2)) + mt(' т/год')
   )}
   ${legendP([
     `где B_с = ${fmtNum(section3.BsGs, 2)} г/с — секундный расход топлива;`,
@@ -561,9 +584,9 @@ export async function generateWordDocx(res: CourseworkCalculationResult): Promis
   ${heading('3.2 Массовый и валовой выброс диоксида серы (SO₂)', 2)}
   ${p('Выброс диоксида серы M_SO2 (г/с) с учетом связывания серы в котле η\'_SO2 и золоуловителе η\'\'_SO2 определяется по формуле (6.15) Хрусталева Б.М.:')}
   ${createOmmlEquationTable(
-    `${mSub('M', 'SO2')} = 0,02 · ${mSub('B', 'с')} · ${mSup('S', 'p')} · ${mDelim(`1 − ${mSup(mSub('η', 'SO2'), '′')}`)} · ${mDelim(`1 − ${mSup(mSub('η', 'SO2'), '″')}`)}`,
+    msub('M', 'SO2') + mo(' = ') + mn('0,02') + mo(' · ') + msub('B', 'с') + mo(' · ') + msup('S', 'p') + mo(' · ') + mdelim(mn(1) + mo(' − ') + msup(msub('η', 'SO2'), '′')) + mo(' · ') + mdelim(mn(1) + mo(' − ') + msup(msub('η', 'SO2'), '″')) + mt(' [г/с]'),
     '3.3',
-    `${mSub('M', 'SO2')} = 0,02 · ${fmtNum(section3.BsGs, 2)} · ${fmtNum(input.Sp, 2)} · ${mDelim(`1 − ${fmtNum(input.etaSO2Primary, 2)}`)} · ${mDelim(`1 − ${fmtNum(input.etaSO2Secondary, 2)}`)} = ${mText(`${fmtNum(section3.mSo2Gs, 2)} г/с; M'_SO2 = ${fmtNum(section3.mSo2TonsYear, 2)} т/год`, false)}`
+    msub('M', 'SO2') + mo(' = ') + mn('0,02') + mo(' · ') + mn(fmtNum(section3.BsGs, 2)) + mo(' · ') + mn(fmtNum(input.Sp, 2)) + mo(' · ') + mdelim(mn(1) + mo(' − ') + mn(fmtNum(input.etaSO2Primary, 2))) + mo(' · ') + mdelim(mn(1) + mo(' − ') + mn(fmtNum(input.etaSO2Secondary, 2))) + mo(' = ') + mn(fmtNum(section3.mSo2Gs, 2)) + mt(' г/с ;  ') + msub("M'", 'SO2') + mo(' = ') + mn(fmtNum(section3.mSo2TonsYear, 2)) + mt(' т/год')
   )}
   ${legendP([
     `где S^p = ${fmtNum(input.Sp, 2)} % — содержание серы в топливе;`,
@@ -574,14 +597,14 @@ export async function generateWordDocx(res: CourseworkCalculationResult): Promis
   ${heading('3.3 Массовый и валовой выброс оксида углерода (CO)', 2)}
   ${p('Выход оксида углерода C_CO (кг/т) и выброс M_CO (г/с) вычисляются по формулам (6.16) и (6.17) Хрусталева Б.М.:')}
   ${createOmmlEquationTable(
-    `${mSub('C', 'CO')} = ${mSub('q', '3')} · R · ${mSubSup('Q', 'н', 'p')}`,
+    msub('C', 'CO') + mo(' = ') + msub('q', '3') + mo(' · ') + mv('R') + mo(' · ') + msubsup('Q', 'н', 'p') + mt(' [кг/т]'),
     '3.4',
-    `${mSub('C', 'CO')} = ${fmtNum(input.q3, 2)} · ${fmtNum(input.Rco, 2)} · ${fmtNum(input.Qn, 2)} = ${mText(`${fmtNum(section3.cCoKgTon, 2)} кг/т`, false)}`
+    msub('C', 'CO') + mo(' = ') + mn(fmtNum(input.q3, 2)) + mo(' · ') + mn(fmtNum(input.Rco, 2)) + mo(' · ') + mn(fmtNum(input.Qn, 2)) + mo(' = ') + mn(fmtNum(section3.cCoKgTon, 2)) + mt(' кг/т')
   )}
   ${createOmmlEquationTable(
-    `${mSub('M', 'CO')} = 0,001 · ${mSub('B', 'с')} · ${mSub('C', 'CO')} · ${mDelim(`1 − ${mFrac(mSub('q', '4'), '100')}`)}`,
+    msub('M', 'CO') + mo(' = ') + mn('0,001') + mo(' · ') + msub('B', 'с') + mo(' · ') + msub('C', 'CO') + mo(' · ') + mdelim(mn(1) + mo(' − ') + mfrac(msub('q', '4'), mn(100))) + mt(' [г/с]'),
     '3.5',
-    `${mSub('M', 'CO')} = 0,001 · ${fmtNum(section3.BsGs, 2)} · ${fmtNum(section3.cCoKgTon, 2)} · ${mDelim(`1 − ${mFrac(fmtNum(input.q4, 1), '100')}`)} = ${mText(`${fmtNum(section3.mCoGs, 2)} г/с; M'_CO = ${fmtNum(section3.mCoTonsYear, 2)} т/год`, false)}`
+    msub('M', 'CO') + mo(' = ') + mn('0,001') + mo(' · ') + mn(fmtNum(section3.BsGs, 2)) + mo(' · ') + mn(fmtNum(section3.cCoKgTon, 2)) + mo(' · ') + mdelim(mn(1) + mo(' − ') + mfrac(mn(fmtNum(input.q4, 1)), mn(100))) + mo(' = ') + mn(fmtNum(section3.mCoGs, 2)) + mt(' г/с ;  ') + msub("M'", 'CO') + mo(' = ') + mn(fmtNum(section3.mCoTonsYear, 2)) + mt(' т/год')
   )}
   ${legendP([
     `где q_3 = ${fmtNum(input.q3, 2)} % — потери тепла от химического недожога;`,
@@ -592,18 +615,18 @@ export async function generateWordDocx(res: CourseworkCalculationResult): Promis
   ${heading('3.4 Массовый и валовой выброс диоксида азота (NO₂)', 2)}
   ${p('Тепловая мощность котлоагрегата Q_p (кВт) и удельный выброс оксидов азота K_NO2 (кг/ГДж) по графику рис. 6.2 Хрусталева Б.М.:')}
   ${createOmmlEquationTable(
-    `${mSub('Q', 'p')} = ${mFrac(`${mSubSup('Q', 'н', 'p')} · 10${mSup('', '3')} · ${mSub('B', 'т')} · 10${mSup('', '3')}`, `3600 · ${mText('τ')}`)} = ${mSubSup('Q', 'н', 'p')} · ${mSub('B', 'с')}`,
+    msub('Q', 'p') + mo(' = ') + msubsup('Q', 'н', 'p') + mo(' · ') + msub('B', 'с') + mt(' [кВт]'),
     '3.6',
-    `${mSub('Q', 'p')} = ${fmtNum(input.Qn, 2)} · ${fmtNum(section3.BsGs, 2)} = ${mText(`${fmtNum(section3.QpKw, 2)} кВт (${fmtNum(section3.QpMw, 2)} МВт)`, false)}`
+    msub('Q', 'p') + mo(' = ') + mn(fmtNum(input.Qn, 2)) + mo(' · ') + mn(fmtNum(section3.BsGs, 2)) + mo(' = ') + mn(fmtNum(section3.QpKw, 2)) + mt(' кВт (') + mn(fmtNum(section3.QpMw, 2)) + mt(' МВт)')
   )}
   ${createDrawingParagraph('rIdImg3', 'Рисунок 3.2 — Определение K_NO2', 5760000, 2350000)}
   ${createCaptionParagraph(`Рисунок 3.2 — Определение удельного выброса оксидов азота K_NO2 = ${fmtNum(section3.effectiveKno2, 3)} кг/ГДж по рис. 6.2 Хрусталева Б.М.`)}
 
   ${p('Выброс диоксида азота M_NO2 (г/с) по формуле (6.20) Хрусталева Б.М.:')}
   ${createOmmlEquationTable(
-    `${mSub('M', 'NO2')} = 0,001 · ${mSub('B', 'с')} · ${mSubSup('Q', 'н', 'p')} · ${mSub('K', 'NO2')} · ${mDelim(`1 − ${mText('β')}`)}`,
+    msub('M', 'NO2') + mo(' = ') + mn('0,001') + mo(' · ') + msub('B', 'с') + mo(' · ') + msubsup('Q', 'н', 'p') + mo(' · ') + msub('K', 'NO2') + mo(' · ') + mdelim(mn(1) + mo(' − ') + mv('β')) + mt(' [г/с]'),
     '3.7',
-    `${mSub('M', 'NO2')} = 0,001 · ${fmtNum(section3.BsGs, 2)} · ${fmtNum(input.Qn, 2)} · ${fmtNum(section3.effectiveKno2, 3)} · ${mDelim(`1 − 0`)} = ${mText(`${fmtNum(section3.mNo2Gs, 2)} г/с; M'_NO2 = ${fmtNum(section3.mNo2TonsYear, 2)} т/год`, false)}`
+    msub('M', 'NO2') + mo(' = ') + mn('0,001') + mo(' · ') + mn(fmtNum(section3.BsGs, 2)) + mo(' · ') + mn(fmtNum(input.Qn, 2)) + mo(' · ') + mn(fmtNum(section3.effectiveKno2, 3)) + mo(' · ') + mdelim(mn(1) + mo(' − ') + mn(0)) + mo(' = ') + mn(fmtNum(section3.mNo2Gs, 2)) + mt(' г/с ;  ') + msub("M'", 'NO2') + mo(' = ') + mn(fmtNum(section3.mNo2TonsYear, 2)) + mt(' т/год')
   )}
   ${legendP([
     `где K_NO2 = ${fmtNum(section3.effectiveKno2, 3)} кг/ГДж — удельный выброс по кривой №${input.no2CurveGroup};`,
@@ -614,9 +637,9 @@ export async function generateWordDocx(res: CourseworkCalculationResult): Promis
   ${heading('4 АНАЛИЗ ВЫБРОСОВ, ГРУППА СУММАЦИИ И НОРМАТИВЫ НДВ', 1)}
   ${p('Объемный расход дымовых газов на выходе из дымовой трубы L_д (м³/с) при фактической температуре t_д = ' + fmtNum(input.tGas, 0) + ' °C по формуле (6.60) Хрусталева Б.М.:')}
   ${createOmmlEquationTable(
-    `${mSub('L', 'д')} = ${mText('α')} · ${mSubSup('L', 'г', '0')} · ${mFrac(mSub('T', 'д'), '293')} · ${mSub('B', 'с')} · 10${mSup('', '−3')}`,
+    msub('L', 'д') + mo(' = ') + mv('α') + mo(' · ') + msubsup('L', 'г', '0') + mo(' · ') + mfrac(msub('T', 'д'), mn(293)) + mo(' · ') + msub('B', 'с') + mo(' · ') + msup('10', '−3') + mt(' [м³/с]'),
     '4.1',
-    `${mSub('L', 'д')} = ${fmtNum(input.alphaAir, 2)} · ${fmtNum(input.L0g, 2)} · ${mFrac(`${fmtNum(section4.TgasK, 0)}`, '293')} · ${fmtNum(section3.BsGs, 2)} · 10${mSup('', '−3')} = ${mText(`${fmtNum(section4.LdM3s, 2)} м³/с`, false)}`
+    msub('L', 'д') + mo(' = ') + mn(fmtNum(input.alphaAir, 2)) + mo(' · ') + mn(fmtNum(input.L0g, 2)) + mo(' · ') + mfrac(mn(fmtNum(section4.TgasK, 0)), mn(293)) + mo(' · ') + mn(fmtNum(section3.BsGs, 2)) + mo(' · ') + msup('10', '−3') + mo(' = ') + mn(fmtNum(section4.LdM3s, 2)) + mt(' м³/с')
   )}
   ${legendP([
     `где T_д = 273 + ${fmtNum(input.tGas, 0)} = ${fmtNum(section4.TgasK, 0)} К; L_0^г = ${fmtNum(input.L0g, 2)} м³/кг.`,
@@ -624,41 +647,41 @@ export async function generateWordDocx(res: CourseworkCalculationResult): Promis
 
   ${p('Концентрация выброса каждого загрязняющего вещества на выходе из трубы C_i (г/м³) и C_i,мг (мг/м³):')}
   ${createOmmlEquationTable(
-    `${mSub('C', 'i')} = ${mFrac(mSub('M', 'i'), mSub('L', 'д'))} ${mText('[г/м³];', false)} ${mSub(mSub('C', 'i'), 'мг')} = ${mSub('C', 'i')} · 1000 ${mText('[мг/м³]', false)}`,
+    msub('C', 'i') + mo(' = ') + mfrac(msub('M', 'i'), msub('L', 'д')) + mt(' [г/м³] ;  ') + msub(msub('C', 'i'), 'мг') + mo(' = ') + msub('C', 'i') + mo(' · ') + mn(1000) + mt(' [мг/м³]'),
     '4.2',
-    `${mText(`Зола: ${fmtNum(ashP.cExitGm3, 4)} г/м³ (${fmtNum(ashP.cExitMgm3, 1)} мг/м³); SO2: ${fmtNum(so2P.cExitGm3, 4)} г/м³; CO: ${fmtNum(coP.cExitGm3, 4)} г/м³; NO2: ${fmtNum(no2P.cExitGm3, 4)} г/м³`, false)}`
+    mt(`Зола: ${fmtNum(ashP.cExitGm3, 4)} г/м³ (${fmtNum(ashP.cExitMgm3, 1)} мг/м³); SO2: ${fmtNum(so2P.cExitGm3, 4)} г/м³; CO: ${fmtNum(coP.cExitGm3, 4)} г/м³; NO2: ${fmtNum(no2P.cExitGm3, 4)} г/м³`)
   )}
 
   ${p('Приведенная концентрация группы суммации вредного действия №7 (NO₂ + SO₂), приведенная к наиболее токсичному веществу NO₂ (ПДК_мр = 0,085 мг/м³), по формуле (6.28) Хрусталева Б.М.:')}
   ${createOmmlEquationTable(
-    `${mSub('C', 'п')} = ${mSub('C', 'NO2')} + ${mSub('C', 'SO2')} · ${mFrac(mSub(mSub('ПДК', 'мр'), 'NO2'), mSub(mSub('ПДК', 'мр'), 'SO2'))}`,
+    msub('C', 'п') + mo(' = ') + msub('C', 'NO2') + mo(' + ') + msub('C', 'SO2') + mo(' · ') + mfrac(msub(msub('ПДК', 'мр'), 'NO2'), msub(msub('ПДК', 'мр'), 'SO2')) + mt(' [г/м³]'),
     '4.3',
-    `${mSub('C', 'п')} = ${fmtNum(no2P.cExitGm3, 4)} + ${fmtNum(so2P.cExitGm3, 4)} · ${mFrac('0,085', '0,5')} = ${mText(`${fmtNum(sumP.cExitGm3, 4)} г/м³ (${fmtNum(sumP.cExitMgm3, 2)} мг/м³); M_п = ${fmtNum(sumP.mGs, 3)} г/с`, false)}`
+    msub('C', 'п') + mo(' = ') + mn(fmtNum(no2P.cExitGm3, 4)) + mo(' + ') + mn(fmtNum(so2P.cExitGm3, 4)) + mo(' · ') + mfrac(mn('0,085'), mn('0,500')) + mo(' = ') + mn(fmtNum(sumP.cExitGm3, 4)) + mt(' г/м³ (') + mn(fmtNum(sumP.cExitMgm3, 2)) + mt(' мг/м³) ;  ') + msub('M', 'п') + mo(' = ') + mn(fmtNum(sumP.mGs, 3)) + mt(' г/с')
   )}
 
   ${p('Диаметр устья дымовой трубы D (м) по формуле (6.61) Хрусталева Б.М.:')}
   ${createOmmlEquationTable(
-    `D = ${mRad(mFrac(`4 · ${mSub('L', 'д')}`, `${mText('π')} · ${mSub('w', '0')}`))}`,
+    mv('D') + mo(' = ') + mrad(mfrac(mn(4) + mo(' · ') + msub('L', 'д'), mv('π') + mo(' · ') + msub('w', '0'))) + mt(' [м]'),
     '4.4',
-    `D = ${mRad(mFrac(`4 · ${fmtNum(section4.LdM3s, 2)}`, `3,1416 · ${fmtNum(input.w0, 1)}`))} = ${mText(`${fmtNum(section4.D, 2)} м`, false)}`
+    mv('D') + mo(' = ') + mrad(mfrac(mn(4) + mo(' · ') + mn(fmtNum(section4.LdM3s, 2)), mn('3,1416') + mo(' · ') + mn(fmtNum(input.w0, 1)))) + mo(' = ') + mn(fmtNum(section4.D, 2)) + mt(' м')
   )}
 
   ${p('Параметры ОНД-86 f и v_м (формулы 6.62 и 6.63):')}
   ${createOmmlEquationTable(
-    `f = ${mFrac(`1000 · ${mSub('w', '0')}${mSup('', '2')} · D`, `${mSup('H', '2')} · ${mText('Δt')}`)} ; v${mSub('', 'м')} = 0,65 · ${mRad(`${mFrac(`${mSub('L', 'д')} · ${mText('Δt')}`, 'H')}`, '3')}`,
+    mv('f') + mo(' = ') + mfrac(mn(1000) + mo(' · ') + msup(msub('w', '0'), '2') + mo(' · ') + mv('D'), msup('H', '2') + mo(' · ') + mv('Δt')) + mt(' ;  ') + msub('v', 'м') + mo(' = ') + mn('0,65') + mo(' · ') + mrad(mfrac(msub('L', 'д') + mo(' · ') + mv('Δt'), mv('H')), '3') + mt(' [м/с]'),
     '4.5',
-    `f = ${fmtNum(section4.fOnd, 2)} ; v${mSub('', 'м')} = ${fmtNum(section4.vM, 2)} ${mText('м/с; m = ' + fmtNum(section4.mCoeff, 3) + '; n = ' + fmtNum(section4.nCoeff, 3), false)}`
+    mv('f') + mo(' = ') + mn(fmtNum(section4.fOnd, 2)) + mt(' ;  ') + msub('v', 'м') + mo(' = ') + mn(fmtNum(section4.vM, 2)) + mt(' м/с ;  ') + mv('m') + mo(' = ') + mn(fmtNum(section4.mCoeff, 3)) + mt(' ;  ') + mv('n') + mo(' = ') + mn(fmtNum(section4.nCoeff, 3))
   )}
 
   ${p('Потребный расход воздуха L_п, относительный геометрический фактор R_i и параметр воздействия П_i = L_п · R_i:')}
   ${createOmmlEquationTable(
-    `${mSub('L', 'п,i')} = ${mFrac(`1000 · ${mSub('M', 'i')}`, mSub(mSub('ПДК', 'мр'), 'i'))} ; ${mSub('R', 'i')} = ${mFrac('D', 'H + D')} · ${mFrac(mSub('C', 'i'), mSub(mSub('ПДК', 'мр'), 'i'))} ; ${mSub('П', 'i')} = ${mSub('L', 'п,i')} · ${mSub('R', 'i')}`,
+    msub('L', 'п,i') + mo(' = ') + mfrac(mn(1000) + mo(' · ') + msub('M', 'i'), msub(msub('ПДК', 'мр'), 'i')) + mt(' ;  ') + msub('R', 'i') + mo(' = ') + mfrac(mv('D'), mv('H') + mo(' + ') + mv('D')) + mo(' · ') + mfrac(msub('C', 'i'), msub(msub('ПДК', 'мр'), 'i')) + mt(' ;  ') + msub('П', 'i') + mo(' = ') + msub('L', 'п,i') + mo(' · ') + msub('R', 'i'),
     '4.6'
   )}
 
   ${p('Норматив допустимого выброса НДВ_i (г/с) по уравнению (6.64) Хрусталева Б.М.:')}
   ${createOmmlEquationTable(
-    `${mSub('НДВ', 'i')} = ${mFrac(`${mDelim(`${mSub(mSub('ПДК', 'мр'), 'i')} − ${mSub('C', 'ф,i')}`)} · ${mSup('H', '2')} · ${mRad(`${mSub('L', 'д')} · ${mText('Δt')}`, '3')}`, `A · ${mSub('F', 'i')} · m · n · ${mSub('η', 'р')}`)}`,
+    msub('НДВ', 'i') + mo(' = ') + mfrac(mdelim(msub(msub('ПДК', 'мр'), 'i') + mo(' − ') + msub('C', 'ф,i')) + mo(' · ') + msup('H', '2') + mo(' · ') + mrad(msub('L', 'д') + mo(' · ') + mv('Δt'), '3'), mv('A') + mo(' · ') + msub('F', 'i') + mo(' · ') + mv('m') + mo(' · ') + mv('n') + mo(' · ') + msub('η', 'р')) + mt(' [г/с]'),
     '4.7'
   )}
 
@@ -672,7 +695,7 @@ export async function generateWordDocx(res: CourseworkCalculationResult): Promis
       [no2P.name, fmtNum(no2P.pdkMr, 3), fmtNum(no2P.mGs, 2), fmtNum(no2P.mTonsYear, 2), fmtNum(no2P.lAirRequiredM3s, 1), fmtNum(no2P.piImpactG, 2), fmtNum(no2P.sedimentationF, 1), fmtNum(no2P.ndvGs, 2), fmtNum(no2P.ndvRatio, 2)],
       [sumP.name, fmtNum(sumP.pdkMr, 3), fmtNum(sumP.mGs, 2), fmtNum(sumP.mTonsYear, 2), fmtNum(sumP.lAirRequiredM3s, 1), fmtNum(sumP.piImpactG, 2), fmtNum(sumP.sedimentationF, 1), fmtNum(sumP.ndvGs, 2), fmtNum(sumP.ndvRatio, 2)],
     ],
-    [2400, 900, 900, 900, 900, 900, 600, 1000, 1100]
+    [2350, 900, 900, 900, 900, 900, 600, 900, 1000]
   )}
   ${p(`На основе сопоставления параметров воздействия П_i доминирующим компонентом является: ${section4.dominantPollutant.name} с П_i = ${fmtNum(section4.dominantPollutant.piImpactG, 2)} м³/с.`)}
 
@@ -680,14 +703,14 @@ export async function generateWordDocx(res: CourseworkCalculationResult): Promis
   ${heading('5 ОЦЕНКА ВЛИЯНИЯ НА АТМОСФЕРНЫЙ ВОЗДУХ (КОП, СЗЗ, ОНД-86)', 1)}
   ${p('Коэффициент опасности предприятия КОП_i и суммарный КОП определяются по формуле (6.65) Хрусталева Б.М.:')}
   ${createOmmlEquationTable(
-    `${mSub('КОП', 'i')} = ${mDelim(`${mFrac(mSubSup('M', 'i', '′'), mSub(mSub('ПДК', 'сс'), 'i'))}`)}${mSup('', mSub('α', 'i'))} ; КОП = ${mSum('i=1', 'n', mSub('КОП', 'i'))}`,
+    msub('КОП', 'i') + mo(' = ') + msup(mdelim(mfrac(msub("M'", 'i'), msub(msub('ПДК', 'сс'), 'i'))), msub('α', 'i')) + mt(' ;  ') + mv('КОП') + mo(' = ') + mt('∑') + msub('КОП', 'i'),
     '5.1',
-    `КОП = ${section5.kopRows.map((r) => `${fmtNum(r.kopValue, 1)} (${r.name.split(' ')[0]})`).join(' + ')} = ${mText(`${fmtNum(section5.kopTotal, 2)} (${section5.kopCategory} категория опасности, базовая СЗЗ l_0 = ${section5.szzBaseL0} м)`, false)}`
+    mv('КОП') + mo(' = ') + mn(fmtNum(section5.kopTotal, 2)) + mt(' (') + mt(section5.kopCategory) + mt(' категория опасности, базовая СЗЗ ') + msub('l', '0') + mo(' = ') + mn(section5.szzBaseL0) + mt(' м)')
   )}
 
   ${p('Корректировка границы санитарно-защитной зоны l_p (м) по 8 румбам розы ветров (формула 6.66):')}
   ${createOmmlEquationTable(
-    `${mSub('l', 'p')} = ${mSub('l', '0')} · ${mFrac(mSub('P', 'p'), mSub('P', '0'))} ; ${mSub('l', 'прин')} = max${mDelim(`${mSub('l', '0')} ; ${mSub('l', 'p')}`)}`,
+    msub('l', 'p') + mo(' = ') + msub('l', '0') + mo(' · ') + mfrac(msub('P', 'p'), msub('P', '0')) + mt(' ;  ') + msub('l', 'прин') + mo(' = ') + mv('max') + mdelim(msub('l', '0') + mo(' ;  ') + msub('l', 'p')) + mt(' [м]'),
     '5.2'
   )}
   ${createDrawingParagraph('rIdImg4', 'Рисунок 5.1 — Схема СЗЗ по 8 румбам', 5760000, 2790000)}
@@ -696,21 +719,23 @@ export async function generateWordDocx(res: CourseworkCalculationResult): Promis
   ${heading('5.2 Расчет приземных концентраций доминирующего ЗВ по ОНД-86', 2)}
   ${p('Опасная скорость ветра u_м, коэффициент d, расстояние максимума X_м и максимальная приземная концентрация C_м (формулы 6.68–6.71):')}
   ${createOmmlEquationTable(
-    `u${mSub('', 'м')} = ${fmtNum(section5.uM, 2)} ${mText('м/с ; d = ' + fmtNum(section5.dCoeff, 2) + ' ;', false)} ${mSub('X', 'м')} = ${mFrac(`5 − ${mSub('F', 'дом')}`, '4')} · d · H = ${mText(`${fmtNum(section5.Xm, 1)} м`, false)}`,
-    '5.3'
+    msub('X', 'м') + mo(' = ') + mfrac(mn(5) + mo(' − ') + msub('F', 'дом'), mn(4)) + mo(' · ') + mv('d') + mo(' · ') + mv('H') + mt(' [м] ;  ') + msub('u', 'м') + mo(' = ') + mn(fmtNum(section5.uM, 2)) + mt(' м/с'),
+    '5.3',
+    msub('X', 'м') + mo(' = ') + mn(fmtNum(section5.Xm, 1)) + mt(' м ;  ') + mv('d') + mo(' = ') + mn(fmtNum(section5.dCoeff, 2))
   )}
   ${createOmmlEquationTable(
-    `${mSub('C', 'м')} = ${mFrac(`A · ${mSub('M', 'дом')} · ${mSub('F', 'дом')} · m · n · ${mSub('η', 'р')}`, `${mSup('H', '2')} · ${mRad(`${mSub('L', 'д')} · ${mText('Δt')}`, '3')}`)} = ${mText(`${fmtNum(section5.Cm, 4)} мг/м³`, false)}`,
-    '5.4'
+    msub('C', 'м') + mo(' = ') + mfrac(mv('A') + mo(' · ') + msub('M', 'дом') + mo(' · ') + msub('F', 'дом') + mo(' · ') + mv('m') + mo(' · ') + mv('n') + mo(' · ') + msub('η', 'р'), msup('H', '2') + mo(' · ') + mrad(msub('L', 'д') + mo(' · ') + mv('Δt'), '3')) + mt(' [мг/м³]'),
+    '5.4',
+    msub('C', 'м') + mo(' = ') + mn(fmtNum(section5.Cm, 4)) + mt(' мг/м³')
   )}
   ${createDrawingParagraph('rIdImg5', 'Рисунок 5.2 — Осевой профиль Cx(x)', 5760000, 2800000)}
   ${createCaptionParagraph(`Рисунок 5.2 — Распределение концентрации доминирующего вещества по оси факела Cx(x) по ОНД-86`)}
 
   ${p('Концентрация в расчетной точке с координатами X = ' + fmtNum(input.pointX, 0) + ' м, Y = ' + fmtNum(input.pointY, 0) + ' м с учетом коэффициента S_2 и фона:')}
   ${createOmmlEquationTable(
-    `${mSub('C', 'действ')} = ${mSub('C', 'y')} + ${mSub('C', 'ф')} = ${mSub('S', '1')} · ${mSub('S', '2')} · ${mSub('C', 'м')} + ${mSub('C', 'ф')}`,
+    msub('C', 'x') + mo(' = ') + msub('S', '1') + mo(' · ') + msub('C', 'м') + mt(' ;  ') + msub('C', 'y') + mo(' = ') + msub('S', '2') + mo(' · ') + msub('C', 'x') + mt(' ;  ') + msub('C', 'действ') + mo(' = ') + msub('C', 'y') + mo(' + ') + msub('C', 'ф') + mo(' ≤ ') + msub('ПДК', 'мр'),
     '5.5',
-    `${mSub('C', 'действ')} = ${fmtNum(section5.S1, 3)} · ${fmtNum(section5.S2, 3)} · ${fmtNum(section5.Cm, 4)} + ${fmtNum(section5.cFonDominant, 4)} = ${mText(`${fmtNum(section5.cEffectivePoint, 4)} мг/м³ ≤ ПДК_мр = ${fmtNum(section5.pdkDominant, 3)} мг/м³ (условие выполняется)`, false)}`
+    msub('C', 'действ') + mo(' = ') + mn(fmtNum(section5.S1, 3)) + mo(' · ') + mn(fmtNum(section5.S2, 3)) + mo(' · ') + mn(fmtNum(section5.Cm, 4)) + mo(' + ') + mn(fmtNum(section5.cFonDominant, 4)) + mo(' = ') + mn(fmtNum(section5.cEffectivePoint, 4)) + mt(' мг/м³ ≤ ') + mn(fmtNum(section5.pdkDominant, 3)) + mt(' мг/м³ (условие выполнено)')
   )}
   ${createDrawingParagraph('rIdImg6', 'Рисунок 5.3 — Поперечный профиль факела Cy(y)', 5760000, 2120000)}
   ${createCaptionParagraph(`Рисунок 5.3 — Поперечный профиль концентрации Cy(y) и ситуационный план расчетной точки (X = ${input.pointX} м; Y = ${input.pointY} м)`)}
@@ -719,7 +744,7 @@ export async function generateWordDocx(res: CourseworkCalculationResult): Promis
   ${heading('6 РАСЧЕТ ЭКОНОМИЧЕСКОГО УЩЕРБА ОТ ЗАГРЯЗНЕНИЯ АТМОСФЕРЫ', 1)}
   ${p('Расчет экономического ущерба без природоохранных мероприятий (η_з = 0) и при установке принятого золоуловителя (Хрусталев Б.М., с. 484, формулы 6.29–6.33):')}
   ${createOmmlEquationTable(
-    `У = γ · δ · f · M${mSub('', 'прив')} ; M${mSub('', 'прив')} = M · A${mSub('', 'i')} ; У${mSub('', 'н')} = M · n${mSub('', 'i')} ; У${mSub('', 'ш')} = 15 · ΔM · n${mSub('', 'i')}`,
+    mv('У') + mo(' = ') + mv('γ') + mo(' · ') + mv('δ') + mo(' · ') + mv('f') + mo(' · ') + msub('M', 'прив') + mt(' ;  ') + msub('M', 'прив') + mo(' = ') + mv('M') + mo(' · ') + msub('A', 'i') + mt(' ;  ') + msub('У', 'н') + mo(' = ') + mv('M') + mo(' · ') + msub('n', 'i') + mt(' ;  ') + msub('У', 'ш') + mo(' = ') + mn(15) + mo(' · ') + mv('ΔM') + mo(' · ') + msub('n', 'i'),
     '6.1'
   )}
   ${createCaptionParagraph('Таблица 6.1 — Сопоставление структуры экономического ущерба')}
@@ -749,14 +774,14 @@ export async function generateWordDocx(res: CourseworkCalculationResult): Promis
         fmtNum(section6.totalActualDamageFull, 1),
       ],
     ],
-    [2200, 900, 900, 900, 1100, 900, 900, 900, 1100]
+    [2150, 900, 900, 900, 1000, 900, 900, 900, 1000]
   )}
 
   ${p('Предотвращенный экономический ущерб от установки золоуловителя составляет:')}
   ${createOmmlEquationTable(
-    `${mSub('У', 'пред')} = ∑${mSub('У', 'в,полн')} − ∑${mSub('У', 'ф,полн')}`,
+    msub('У', 'пред') + mo(' = ') + mt('∑') + msub('У', 'в,полн') + mo(' − ') + mt('∑') + msub('У', 'ф,полн') + mt(' [у.е./год]'),
     '6.2',
-    `${mSub('У', 'пред')} = ${fmtNum(section6.totalPossibleDamageFull, 2)} − ${fmtNum(section6.totalActualDamageFull, 2)} = ${mText(`${fmtNum(section6.preventedDamageTotal, 2)} у.е./год`, false)}`
+    msub('У', 'пред') + mo(' = ') + mn(fmtNum(section6.totalPossibleDamageFull, 2)) + mo(' − ') + mn(fmtNum(section6.totalActualDamageFull, 2)) + mo(' = ') + mn(fmtNum(section6.preventedDamageTotal, 2)) + mt(' у.е./год')
   )}
   ${createDrawingParagraph('rIdImg7', 'Рисунок 6.1 — Диаграмма снижения ущерба', 5760000, 1920000)}
   ${createCaptionParagraph(`Рисунок 6.1 — Диаграмма сопоставления экономического ущерба без газоочистки, при принятом золоуловителе (${fmtNum(input.etaZ, 2)}) и при высокоэффективной очистке (0,98)`)}
@@ -765,20 +790,24 @@ export async function generateWordDocx(res: CourseworkCalculationResult): Promis
   ${heading('7 РАСЧЕТ ЭКОНОМИЧЕСКОГО ЭФФЕКТА ПРИРОДООХРАННЫХ МЕРОПРИЯТИЙ', 1)}
   ${p('Установленная мощность привода дымососа на собственные нужды N_у (кВт), текущие эксплуатационные затраты З_тек (у.е./год), общий экономический эффект Э_о и чистая экономическая эффективность Э_х (Хрусталев Б.М., с. 486–487, формулы 6.34–6.36):')}
   ${createOmmlEquationTable(
-    `${mSub('N', 'у')} = ${mFrac(`${mSub('L', 'д')} · P · k`, '1000')} = ${mFrac(`${fmtNum(section4.LdM3s, 2)} · ${fmtNum(input.pressureDropPa, 0)} · ${fmtNum(input.fanReserveK, 2)}`, '1000')} = ${mText(`${fmtNum(section7.installedPowerNuKw, 3)} кВт`, false)}`,
-    '7.1'
+    msub('N', 'у') + mo(' = ') + mfrac(msub('L', 'д') + mo(' · ') + mv('P') + mo(' · ') + mv('k'), mn(1000)) + mt(' [кВт] ;  ') + msub('N', 'г') + mo(' = ') + msub('N', 'у') + mo(' · ') + mv('τ') + mt(' [кВт·ч/год]'),
+    '7.1',
+    msub('N', 'у') + mo(' = ') + mfrac(mn(fmtNum(section4.LdM3s, 2)) + mo(' · ') + mn(fmtNum(input.pressureDropPa, 0)) + mo(' · ') + mn(fmtNum(input.fanReserveK, 2)), mn(1000)) + mo(' = ') + mn(fmtNum(section7.installedPowerNuKw, 3)) + mt(' кВт ;  ') + msub('N', 'г') + mo(' = ') + mn(fmtNum(section7.annualEnergyNgKwh, 0)) + mt(' кВт·ч/год')
   )}
   ${createOmmlEquationTable(
-    `${mSub('З', 'тек')} = ${mSub('З', 'э')} + ${mSub('З', 'а')} + ${mSub('З', 'р')} = ${fmtNum(section7.energyCostZe, 2)} + ${fmtNum(section7.amortizationCostZa, 2)} + ${fmtNum(section7.repairCostZr, 2)} = ${mText(`${fmtNum(section7.totalCurrentCostsZtek, 2)} у.е./год`, false)}`,
-    '7.2'
+    msub('З', 'тек') + mo(' = ') + msub('З', 'э') + mo(' + ') + msub('З', 'а') + mo(' + ') + msub('З', 'р') + mt(' [у.е./год]'),
+    '7.2',
+    msub('З', 'тек') + mo(' = ') + mn(fmtNum(section7.energyCostZe, 2)) + mo(' + ') + mn(fmtNum(section7.amortizationCostZa, 2)) + mo(' + ') + mn(fmtNum(section7.repairCostZr, 2)) + mo(' = ') + mn(fmtNum(section7.totalCurrentCostsZtek, 2)) + mt(' у.е./год')
   )}
   ${createOmmlEquationTable(
-    `${mSub('Э', 'о')} = ${mSub('У', 'пред')} − ${mSub('З', 'тек')} = ${fmtNum(section6.preventedDamageTotal, 2)} − ${fmtNum(section7.totalCurrentCostsZtek, 2)} = ${mText(`${fmtNum(section7.overallEconomicEffectEo, 2)} у.е./год`, false)}`,
-    '7.3'
+    msub('Э', 'о') + mo(' = ') + msub('У', 'пред') + mo(' − ') + msub('З', 'тек') + mt(' [у.е./год]'),
+    '7.3',
+    msub('Э', 'о') + mo(' = ') + mn(fmtNum(section6.preventedDamageTotal, 2)) + mo(' − ') + mn(fmtNum(section7.totalCurrentCostsZtek, 2)) + mo(' = ') + mn(fmtNum(section7.overallEconomicEffectEo, 2)) + mt(' у.е./год')
   )}
   ${createOmmlEquationTable(
-    `${mSub('Э', 'х')} = ${mSub('Э', 'о')} − ${mSub('З', 'кап')} · ${mSub('k', 'н')} = ${fmtNum(section7.overallEconomicEffectEo, 2)} − ${fmtNum(section7.capitalCostZkap, 2)} · ${fmtNum(input.normEfficiencyKn, 2)} = ${mText(`${fmtNum(section7.netEconomicEfficiencyEx, 2)} у.е./год`, false)}`,
-    '7.4'
+    msub('Э', 'х') + mo(' = ') + msub('Э', 'о') + mo(' − ') + msub('З', 'кап') + mo(' · ') + msub('k', 'н') + mt(' [у.е./год]'),
+    '7.4',
+    msub('Э', 'х') + mo(' = ') + mn(fmtNum(section7.overallEconomicEffectEo, 2)) + mo(' − ') + mn(fmtNum(section7.capitalCostZkap, 2)) + mo(' · ') + mn(fmtNum(input.normEfficiencyKn, 2)) + mo(' = ') + mn(fmtNum(section7.netEconomicEfficiencyEx, 2)) + mt(' у.е./год')
   )}
   ${p(`Поскольку чистая экономическая эффективность Э_х = ${fmtNum(section7.netEconomicEfficiencyEx, 2)} > 0, внедрение выбранного золоуловителя «${input.ashCollectorName}» является безусловно экологически и экономически эффективным.`)}
 
@@ -803,8 +832,16 @@ export async function generateWordDocx(res: CourseworkCalculationResult): Promis
       ['Разраб.', input.studentName, '', '', '', `БНТУ, гр. ${input.studentGroup}`, '', '', ''],
       ['Пров.', input.teacherName, '', '', '', 'Кафедра «Инженерная экология»', '', '', ''],
     ],
-    [900, 1100, 1200, 900, 900, 3100, 500, 500, 500]
+    [850, 1050, 1150, 850, 850, 3100, 500, 500, 500]
   )}
+
+  <!-- ПАРАМЕТРЫ СТРАНИЦЫ И ПОЛЕЙ ПО ГОСТ 7.32-2017 -->
+  <w:sectPr>
+    <w:pgSz w:w="11906" w:h="16838" w:code="9"/>
+    <w:pgMar w:top="1134" w:right="850" w:bottom="1134" w:left="1701" w:header="708" w:footer="708" w:gutter="0"/>
+    <w:cols w:space="708"/>
+    <w:docGrid w:linePitch="360"/>
+  </w:sectPr>
 
 </w:body>
 </w:document>`;

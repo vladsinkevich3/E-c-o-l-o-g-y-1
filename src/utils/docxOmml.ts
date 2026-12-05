@@ -8,77 +8,99 @@ function escapeXml(str: string | number): string {
 }
 
 /**
- * Одиночный текстовый элемент внутри Office Math (OMML)
+ * Математический оператор или пунктуация (=, +, −, ·, ;, :)
  */
-export function mText(text: string, italic = true): string {
+export function mo(op: string): string {
+  return `<m:r><m:t xml:space="preserve">${escapeXml(op)}</m:t></m:r>`;
+}
+
+/**
+ * Число в математической формуле (прямой шрифт в Cambria Math)
+ */
+export function mn(num: string | number): string {
+  return `<m:r><m:t xml:space="preserve">${escapeXml(String(num))}</m:t></m:r>`;
+}
+
+/**
+ * Переменная в математической формуле (курсив по умолчанию)
+ */
+export function mv(name: string, italic = true): string {
   const nor = italic ? '' : '<m:rPr><m:nor/></m:rPr>';
-  return `<m:r>${nor}<m:t xml:space="preserve">${escapeXml(text)}</m:t></m:r>`;
+  return `<m:r>${nor}<m:t xml:space="preserve">${escapeXml(name)}</m:t></m:r>`;
 }
 
 /**
- * Нижний индекс (subscript)
+ * Текстовая вставка в формулу (например [г/с], [т/год], или пояснительное слово)
  */
-export function mSub(base: string, sub: string, baseItalic = true, subItalic = true): string {
-  return `<m:sSub><m:e>${mText(base, baseItalic)}</m:e><m:sub>${mText(sub, subItalic)}</m:sub></m:sSub>`;
+export function mt(text: string): string {
+  return `<m:r><m:rPr><m:nor/></m:rPr><m:t xml:space="preserve">${escapeXml(text)}</m:t></m:r>`;
 }
 
 /**
- * Верхний индекс (superscript)
+ * Нижний индекс (subscript): base_sub
  */
-export function mSup(base: string, sup: string, baseItalic = true): string {
-  return `<m:sSup><m:e>${mText(base, baseItalic)}</m:e><m:sup>${mText(sup, false)}</m:sup></m:sSup>`;
+export function msub(base: string, sub: string, subItalic = true): string {
+  const baseXml = base.startsWith('<m:') ? base : mv(base);
+  const subXml = sub.startsWith('<m:') ? sub : mv(sub, subItalic);
+  return `<m:sSub><m:e>${baseXml}</m:e><m:sub>${subXml}</m:sub></m:sSub>`;
 }
 
 /**
- * Одновременно верхний и нижний индекс (например Q_н^p)
+ * Верхний индекс (superscript): base^sup
  */
-export function mSubSup(
-  base: string,
-  sub: string,
-  sup: string,
-  baseItalic = true,
-  subItalic = true
-): string {
-  return `<m:sSubSup><m:e>${mText(base, baseItalic)}</m:e><m:sub>${mText(sub, subItalic)}</m:sub><m:sup>${mText(sup, false)}</m:sup></m:sSubSup>`;
+export function msup(base: string, sup: string, supItalic = false): string {
+  const baseXml = base.startsWith('<m:') ? base : (isNaN(Number(base)) ? mv(base) : mn(base));
+  const supXml = sup.startsWith('<m:') ? sup : (isNaN(Number(sup)) ? mv(sup, supItalic) : mn(sup));
+  return `<m:sSup><m:e>${baseXml}</m:e><m:sup>${supXml}</m:sup></m:sSup>`;
 }
 
 /**
- * Вертикальная двухэтажная дробь с горизонтальной чертой
+ * Одновременно верхний и нижний индекс: base_sub^sup
  */
-export function mFrac(numXml: string, denXml: string): string {
+export function msubsup(base: string, sub: string, sup: string): string {
+  const baseXml = base.startsWith('<m:') ? base : mv(base);
+  const subXml = sub.startsWith('<m:') ? sub : mv(sub);
+  const supXml = sup.startsWith('<m:') ? sup : (isNaN(Number(sup)) ? mv(sup, false) : mn(sup));
+  return `<m:sSubSup><m:e>${baseXml}</m:e><m:sub>${subXml}</m:sub><m:sup>${supXml}</m:sup></m:sSubSup>`;
+}
+
+/**
+ * Двухэтажная вертикальная дробь с горизонтальной чертой: num / den
+ */
+export function mfrac(numXml: string, denXml: string): string {
   return `<m:f><m:fPr><m:type m:val="bar"/></m:fPr><m:num>${numXml}</m:num><m:den>${denXml}</m:den></m:f>`;
 }
 
 /**
- * Радикал (квадратный или кубический корень)
+ * Радикал (квадратный или n-й степени с горизонтальной чертой над выражением)
  */
-export function mRad(innerXml: string, deg?: string): string {
+export function mrad(innerXml: string, deg?: string): string {
   if (deg) {
-    return `<m:rad><m:deg>${mText(deg, false)}</m:deg><m:e>${innerXml}</m:e></m:rad>`;
+    return `<m:rad><m:deg>${mn(deg)}</m:deg><m:e>${innerXml}</m:e></m:rad>`;
   }
   return `<m:rad><m:radPr><m:degHide m:val="1"/></m:radPr><m:deg/><m:e>${innerXml}</m:e></m:rad>`;
 }
 
 /**
- * Скобки вокруг выражения
+ * Круглые скобки вокруг выражения: ( ... )
  */
-export function mDelim(innerXml: string, beg = '(', end = ')'): string {
+export function mdelim(innerXml: string, beg = '(', end = ')'): string {
   return `<m:d><m:dPr><m:begChr m:val="${beg}"/><m:endChr m:val="${end}"/></m:dPr><m:e>${innerXml}</m:e></m:d>`;
 }
 
 /**
- * Знак суммы с пределами
+ * Знак суммы с пределами: ∑_{from}^{to} expr
  */
-export function mSum(fromStr: string, toStr: string, exprXml: string): string {
-  return `<m:nary><m:naryPr><m:chr m:val="∑"/><m:limLoc m:val="undOvr"/></m:naryPr><m:sub>${mText(fromStr, false)}</m:sub><m:sup>${mText(toStr, false)}</m:sup><m:e>${exprXml}</m:e></m:nary>`;
+export function msum(fromStr: string, toStr: string, exprXml: string): string {
+  return `<m:nary><m:naryPr><m:chr m:val="∑"/><m:limLoc m:val="undOvr"/></m:naryPr><m:sub>${mn(fromStr)}</m:sub><m:sup>${mn(toStr)}</m:sup><m:e>${exprXml}</m:e></m:nary>`;
 }
 
 /**
- * Формирование ГОСТ-блока уравнения в Word:
- * - Безободковая таблица шириной 9600 dxa (100% страницы А4 между полями)
- * - Слева в центре: формула в формате Word Equation (Office Math)
- * - Справа на полях: номер формулы (3.1) жирным шрифтом
- * - Если передана численная подстановка — строка 2 таблицы с уравнением подстановки
+ * Создание ГОСТ таблицы для математического уравнения:
+ * Ширина таблицы: ровно 9350 dxa (100% рабочего поля между полями 30 мм слева и 15 мм справа).
+ * Ячейка 1 (8450 dxa): центрированное уравнение Word Equation (<m:oMath>).
+ * Ячейка 2 (900 dxa): номер формулы (3.1) прижат к правому краю страницы.
+ * Обязательный tblGrid с gridCol для строгой валидации OpenXML ECMA-376.
  */
 export function createOmmlEquationTable(
   symbolicOmml: string,
@@ -89,19 +111,17 @@ export function createOmmlEquationTable(
     <w:tr>
       <w:tc>
         <w:tcPr>
-          <w:tcW w:w="8700" w:type="dxa"/>
+          <w:tcW w:w="8450" w:type="dxa"/>
           <w:vAlign w:val="center"/>
         </w:tcPr>
         <w:p>
           <w:pPr>
+            <w:spacing w:line="280" w:lineRule="auto" w:before="60" w:after="60"/>
             <w:jc w:val="center"/>
-            <w:spacing w:before="60" w:after="60"/>
           </w:pPr>
-          <m:oMathPara>
-            <m:oMath>
-              ${symbolicOmml}
-            </m:oMath>
-          </m:oMathPara>
+          <m:oMath>
+            ${symbolicOmml}
+          </m:oMath>
         </w:p>
       </w:tc>
       <w:tc>
@@ -111,8 +131,8 @@ export function createOmmlEquationTable(
         </w:tcPr>
         <w:p>
           <w:pPr>
+            <w:spacing w:line="280" w:lineRule="auto" w:before="60" w:after="60"/>
             <w:jc w:val="right"/>
-            <w:spacing w:before="60" w:after="60"/>
           </w:pPr>
           <w:r>
             <w:rPr>
@@ -132,20 +152,18 @@ export function createOmmlEquationTable(
     <w:tr>
       <w:tc>
         <w:tcPr>
+          <w:tcW w:w="9350" w:type="dxa"/>
           <w:gridSpan w:val="2"/>
-          <w:tcW w:w="9600" w:type="dxa"/>
           <w:vAlign w:val="center"/>
         </w:tcPr>
         <w:p>
           <w:pPr>
+            <w:spacing w:line="280" w:lineRule="auto" w:before="40" w:after="80"/>
             <w:jc w:val="center"/>
-            <w:spacing w:before="40" w:after="80"/>
           </w:pPr>
-          <m:oMathPara>
-            <m:oMath>
-              ${substitutionOmml}
-            </m:oMath>
-          </m:oMathPara>
+          <m:oMath>
+            ${substitutionOmml}
+          </m:oMath>
         </w:p>
       </w:tc>
     </w:tr>
@@ -155,17 +173,17 @@ export function createOmmlEquationTable(
   return `
   <w:tbl>
     <w:tblPr>
-      <w:tblW w:w="9600" w:type="dxa"/>
+      <w:tblW w:w="9350" w:type="dxa"/>
       <w:jc w:val="center"/>
       <w:tblBorders>
-        <w:top w:val="none"/>
-        <w:left w:val="none"/>
-        <w:bottom w:val="none"/>
-        <w:right w:val="none"/>
-        <w:insideH w:val="none"/>
-        <w:insideV w:val="none"/>
+        <w:top w:val="none"/><w:left w:val="none"/><w:bottom w:val="none"/><w:right w:val="none"/>
+        <w:insideH w:val="none"/><w:insideV w:val="none"/>
       </w:tblBorders>
     </w:tblPr>
+    <w:tblGrid>
+      <w:gridCol w:w="8450"/>
+      <w:gridCol w:w="900"/>
+    </w:tblGrid>
     ${row1}
     ${row2}
   </w:tbl>
